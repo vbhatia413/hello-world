@@ -1,0 +1,29 @@
+# hello-world Development Guidelines
+
+Auto-generated from all feature plans. Last updated: 2026-02-14
+
+## Active Technologies
+
+- TypeScript 5.x + Next.js 14 (App Router), Drizzle ORM, (001-team-bandwidth-planner)
+
+## Project Structure
+
+```text
+src/
+tests/
+```
+
+## Commands
+
+npm test && npm run lint
+
+## Code Style
+
+TypeScript 5.x: Follow standard conventions
+
+## Recent Changes
+
+- 001-team-bandwidth-planner: Added TypeScript 5.x + Next.js 14 (App Router), Drizzle ORM,
+
+<!-- MANUAL ADDITIONS START -->
+<!-- MANUAL ADDITIONS END -->
