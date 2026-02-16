@@ -15,13 +15,13 @@ with SQLite storage, Drizzle ORM, and shadcn/ui components.
 
 ## Technical Context
 
-**Language/Version**: TypeScript 5.x
-**Primary Dependencies**: Next.js 14 (App Router), Drizzle ORM,
-shadcn/ui (Radix UI), Tailwind CSS 3.x, Zod, date-fns
+**Language/Version**: Java 21
+**Primary Dependencies**: Spring boot, Hibernate ORM,
+ReactJS
 **Storage**: SQLite (file-based via Drizzle)
 **Testing**: Vitest + React Testing Library + Playwright
 **Target Platform**: Web browser (modern), Node.js 20+ server
-**Project Type**: Web application (Next.js full-stack)
+**Project Type**: Web application (Spring boot full-stack)
 **Performance Goals**: Dashboard load <2s, API responses <200ms
 p95, feasibility assessment <5s for 50 members / 200 tickets
 **Constraints**: Single user (team lead), single team, <200ms p95

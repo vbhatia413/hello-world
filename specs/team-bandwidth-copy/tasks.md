@@ -23,15 +23,15 @@
 
 **Purpose**: Project initialization with Next.js, TypeScript, and all dependencies from research.md
 
-- [x] T001 Initialize Next.js 14 project with TypeScript and App Router in project root
-- [x] T002 Install runtime dependencies: drizzle-orm, better-sqlite3, @radix-ui/react-*, tailwindcss, zod, date-fns, and class-variance-authority in package.json
-- [x] T003 Install dev dependencies: drizzle-kit, vitest, @testing-library/react, @testing-library/jest-dom, playwright, eslint, prettier, husky, lint-staged, and @axe-core/playwright in package.json
-- [x] T004 [P] Configure ESLint with TypeScript strict rules and Prettier integration in .eslintrc.json and .prettierrc
-- [x] T005 [P] Configure Vitest with React Testing Library and coverage thresholds (80% minimum) in vitest.config.ts
-- [x] T006 [P] Configure Tailwind CSS with shadcn/ui preset in tailwind.config.ts and src/app/globals.css
-- [x] T007 [P] Set up Husky pre-commit hook with lint-staged for linting and formatting in .husky/pre-commit and package.json
-- [x] T008 [P] Configure Drizzle Kit for SQLite migrations in drizzle.config.ts
-- [x] T009 Create .env.local with DATABASE_URL and add .env.local to .gitignore
+- [ ] T001 Initialize Next.js 14 project with TypeScript and App Router in project root
+- [ ] T002 Install runtime dependencies: drizzle-orm, better-sqlite3, @radix-ui/react-*, tailwindcss, zod, date-fns, and class-variance-authority in package.json
+- [ ] T003 Install dev dependencies: drizzle-kit, vitest, @testing-library/react, @testing-library/jest-dom, playwright, eslint, prettier, husky, lint-staged, and @axe-core/playwright in package.json
+- [ ] T004 [P] Configure ESLint with TypeScript strict rules and Prettier integration in .eslintrc.json and .prettierrc
+- [ ] T005 [P] Configure Vitest with React Testing Library and coverage thresholds (80% minimum) in vitest.config.ts
+- [ ] T006 [P] Configure Tailwind CSS with shadcn/ui preset in tailwind.config.ts and src/app/globals.css
+- [ ] T007 [P] Set up Husky pre-commit hook with lint-staged for linting and formatting in .husky/pre-commit and package.json
+- [ ] T008 [P] Configure Drizzle Kit for SQLite migrations in drizzle.config.ts
+- [ ] T009 Create .env.local with DATABASE_URL and add .env.local to .gitignore
 
 ---
 
@@ -41,19 +41,19 @@
 
 **CRITICAL**: No user story work can begin until this phase is complete
 
-- [x] T010 Define complete Drizzle schema for all entities (TeamMember, Component, Proficiency, CITicket, CITicketComponent, Assignment) with indexes per data-model.md in src/lib/db/schema.ts
-- [x] T011 Set up SQLite database connection singleton in src/lib/db/index.ts
-- [x] T012 Run initial database migration to create all tables via drizzle-kit push
-- [x] T013 [P] Define shared TypeScript types and enums (ProficiencyLevel, TicketStatus, error response types) in src/types/index.ts
-- [x] T014 [P] Create structured API error response utility (VALIDATION_ERROR, NOT_FOUND, CONFLICT) per contracts/api.md error format in src/lib/utils/api-response.ts
-- [x] T015 [P] Create Zod validation schema for Component (name required, description optional) in src/lib/validators/component.ts
-- [x] T016 Implement Component CRUD service (create, list, getById, update, delete with referential integrity check) in src/lib/services/components.ts
-- [x] T017 [P] Implement Component API routes GET (list all) and POST (create) in src/app/api/components/route.ts
-- [x] T018 [P] Implement Component API routes GET (by id), PUT (update), DELETE (with conflict check) in src/app/api/components/[id]/route.ts
-- [x] T019 Initialize shadcn/ui and install base primitives (Button, Input, Table, Dialog, Select, Badge, Card, Toast) in src/components/ui/
-- [x] T020 Create root layout with sidebar navigation linking to Dashboard, Team Members, CI Tickets, and Components in src/app/layout.tsx
-- [x] T021 [P] Create home page that redirects to /dashboard in src/app/page.tsx
-- [x] T022 Create Component management page with list view, add/edit dialog, and delete confirmation in src/app/components-manage/page.tsx
+- [ ] T010 Define complete Drizzle schema for all entities (TeamMember, Component, Proficiency, CITicket, CITicketComponent, Assignment) with indexes per data-model.md in src/lib/db/schema.ts
+- [ ] T011 Set up SQLite database connection singleton in src/lib/db/index.ts
+- [ ] T012 Run initial database migration to create all tables via drizzle-kit push
+- [ ] T013 [P] Define shared TypeScript types and enums (ProficiencyLevel, TicketStatus, error response types) in src/types/index.ts
+- [ ] T014 [P] Create structured API error response utility (VALIDATION_ERROR, NOT_FOUND, CONFLICT) per contracts/api.md error format in src/lib/utils/api-response.ts
+- [ ] T015 [P] Create Zod validation schema for Component (name required, description optional) in src/lib/validators/component.ts
+- [ ] T016 Implement Component CRUD service (create, list, getById, update, delete with referential integrity check) in src/lib/services/components.ts
+- [ ] T017 [P] Implement Component API routes GET (list all) and POST (create) in src/app/api/components/route.ts
+- [ ] T018 [P] Implement Component API routes GET (by id), PUT (update), DELETE (with conflict check) in src/app/api/components/[id]/route.ts
+- [ ] T019 Initialize shadcn/ui and install base primitives (Button, Input, Table, Dialog, Select, Badge, Card, Toast) in src/components/ui/
+- [ ] T020 Create root layout with sidebar navigation linking to Dashboard, Team Members, CI Tickets, and Components in src/app/layout.tsx
+- [ ] T021 [P] Create home page that redirects to /dashboard in src/app/page.tsx
+- [ ] T022 Create Component management page with list view, add/edit dialog, and delete confirmation in src/app/components-manage/page.tsx
 
 **Checkpoint**: Foundation ready — database, shared types, error handling, navigation shell, and Component CRUD all operational. User story implementation can now begin.
 
@@ -67,14 +67,14 @@
 
 ### Implementation for User Story 1
 
-- [x] T023 [P] [US1] Create Zod validation schemas for TeamMember (name, role, email, housekeepingAllocation 0-100) and Proficiency (componentId, level enum) in src/lib/validators/team-member.ts
-- [x] T024 [US1] Implement TeamMember service: create with nested proficiencies, list with proficiencies joined, getById, update (including proficiency upsert/remove), delete (block if active assignments exist) in src/lib/services/team-members.ts
-- [x] T025 [P] [US1] Implement TeamMember API routes GET (list with optional filters: componentId, sortBy, sortOrder) and POST (create with proficiencies) in src/app/api/team-members/route.ts
-- [x] T026 [P] [US1] Implement TeamMember API routes GET (by id with proficiencies), PUT (update with proficiencies), DELETE (with assignment conflict check) in src/app/api/team-members/[id]/route.ts
-- [x] T027 [P] [US1] Create proficiency-badge component displaying proficiency level with color coding (Expert=green, Intermediate=yellow, Beginner=gray) in src/components/features/proficiency-badge.tsx
-- [x] T028 [US1] Create team member list page with table showing name, role, email, housekeeping %, proficiency badges, and action buttons in src/app/team-members/page.tsx
-- [x] T029 [US1] Create add team member form page with fields for name, role, email, housekeeping slider, and dynamic proficiency selection (component dropdown + level) in src/app/team-members/new/page.tsx
-- [x] T030 [US1] Create edit team member page pre-populated with existing data, including proficiency add/edit/remove in src/app/team-members/[id]/page.tsx
+- [ ] T023 [P] [US1] Create Zod validation schemas for TeamMember (name, role, email, housekeepingAllocation 0-100) and Proficiency (componentId, level enum) in src/lib/validators/team-member.ts
+- [ ] T024 [US1] Implement TeamMember service: create with nested proficiencies, list with proficiencies joined, getById, update (including proficiency upsert/remove), delete (block if active assignments exist) in src/lib/services/team-members.ts
+- [ ] T025 [P] [US1] Implement TeamMember API routes GET (list with optional filters: componentId, sortBy, sortOrder) and POST (create with proficiencies) in src/app/api/team-members/route.ts
+- [ ] T026 [P] [US1] Implement TeamMember API routes GET (by id with proficiencies), PUT (update with proficiencies), DELETE (with assignment conflict check) in src/app/api/team-members/[id]/route.ts
+- [ ] T027 [P] [US1] Create proficiency-badge component displaying proficiency level with color coding (Expert=green, Intermediate=yellow, Beginner=gray) in src/components/features/proficiency-badge.tsx
+- [ ] T028 [US1] Create team member list page with table showing name, role, email, housekeeping %, proficiency badges, and action buttons in src/app/team-members/page.tsx
+- [ ] T029 [US1] Create add team member form page with fields for name, role, email, housekeeping slider, and dynamic proficiency selection (component dropdown + level) in src/app/team-members/new/page.tsx
+- [ ] T030 [US1] Create edit team member page pre-populated with existing data, including proficiency add/edit/remove in src/app/team-members/[id]/page.tsx
 
 **Checkpoint**: Team roster is fully functional. Team members can be created, viewed, edited, and deleted with component proficiencies and housekeeping allocation.
 
@@ -88,14 +88,14 @@
 
 ### Implementation for User Story 2
 
-- [x] T031 [P] [US2] Create Zod validation schemas for CITicket (title, startDate, endDate with endDate >= startDate, componentIds non-empty array) and status transition in src/lib/validators/ci-ticket.ts
-- [x] T032 [US2] Implement CITicket service: create with component associations, list with components and assignments joined, getById, update (with assignment conflict flagging on date changes), delete (cascade assignments), status transitions per state machine in src/lib/services/ci-tickets.ts
-- [x] T033 [P] [US2] Implement CITicket API routes GET (list with filters: status, componentId, date range overlap, sortBy) and POST (create with componentIds) in src/app/api/ci-tickets/route.ts
-- [x] T034 [P] [US2] Implement CITicket API routes GET (by id with components + assignments), PUT (update with warnings), DELETE (cascade) in src/app/api/ci-tickets/[id]/route.ts
-- [x] T035 [US2] Implement CITicket status transition API route PATCH with state machine validation (OPEN→IN_PROGRESS→COMPLETED, OPEN→CANCELLED, IN_PROGRESS→CANCELLED) in src/app/api/ci-tickets/[id]/status/route.ts
-- [x] T036 [US2] Create CI ticket list page with table showing title, status badge, date range, component tags, assigned member count, and action buttons in src/app/ci-tickets/page.tsx
-- [x] T037 [US2] Create new CI ticket form page with title, description textarea, date pickers for start/end, and multi-select component chooser in src/app/ci-tickets/new/page.tsx
-- [x] T038 [US2] Create CI ticket detail page showing ticket info, impacted components, status transition buttons, and assignment list (empty for now, populated in US3) in src/app/ci-tickets/[id]/page.tsx
+- [ ] T031 [P] [US2] Create Zod validation schemas for CITicket (title, startDate, endDate with endDate >= startDate, componentIds non-empty array) and status transition in src/lib/validators/ci-ticket.ts
+- [ ] T032 [US2] Implement CITicket service: create with component associations, list with components and assignments joined, getById, update (with assignment conflict flagging on date changes), delete (cascade assignments), status transitions per state machine in src/lib/services/ci-tickets.ts
+- [ ] T033 [P] [US2] Implement CITicket API routes GET (list with filters: status, componentId, date range overlap, sortBy) and POST (create with componentIds) in src/app/api/ci-tickets/route.ts
+- [ ] T034 [P] [US2] Implement CITicket API routes GET (by id with components + assignments), PUT (update with warnings), DELETE (cascade) in src/app/api/ci-tickets/[id]/route.ts
+- [ ] T035 [US2] Implement CITicket status transition API route PATCH with state machine validation (OPEN→IN_PROGRESS→COMPLETED, OPEN→CANCELLED, IN_PROGRESS→CANCELLED) in src/app/api/ci-tickets/[id]/status/route.ts
+- [ ] T036 [US2] Create CI ticket list page with table showing title, status badge, date range, component tags, assigned member count, and action buttons in src/app/ci-tickets/page.tsx
+- [ ] T037 [US2] Create new CI ticket form page with title, description textarea, date pickers for start/end, and multi-select component chooser in src/app/ci-tickets/new/page.tsx
+- [ ] T038 [US2] Create CI ticket detail page showing ticket info, impacted components, status transition buttons, and assignment list (empty for now, populated in US3) in src/app/ci-tickets/[id]/page.tsx
 
 **Checkpoint**: CI ticket management is fully functional. Tickets can be created, viewed, edited, status-transitioned, and deleted with impacted components.
 
@@ -109,14 +109,14 @@
 
 ### Implementation for User Story 3
 
-- [x] T039 [P] [US3] Create Zod validation schemas for Assignment (teamMemberId, ciTicketId, allocationPercentage 1-100) in src/lib/validators/assignment.ts
-- [x] T040 [P] [US3] Implement proficiency match scoring service: compute weighted score based on component overlap between member proficiencies and ticket components per data-model.md formula in src/lib/services/proficiency.ts
-- [x] T041 [US3] Implement bandwidth calculation service: compute available bandwidth for a member in a date range (100 - housekeeping - sum of overlapping assignment allocations) in src/lib/services/bandwidth.ts
-- [x] T042 [US3] Implement Assignment service: create (with proficiency score + bandwidth warning), update allocation, delete, validate over-allocation per FR-006/FR-007 in src/lib/services/assignments.ts
-- [x] T043 [P] [US3] Implement Assignment API route POST (create with proficiency match score and over-allocation warnings in response) in src/app/api/assignments/route.ts
-- [x] T044 [P] [US3] Implement Assignment API routes PUT (update allocation with recalculated warnings) and DELETE in src/app/api/assignments/[id]/route.ts
-- [x] T045 [US3] Create allocation-form component with member selector showing proficiency match scores, allocation percentage input, and warning display in src/components/features/allocation-form.tsx
-- [x] T046 [US3] Integrate assignment panel into CI ticket detail page: list current assignments with allocation %, add assignment via allocation-form, edit/remove assignments in src/app/ci-tickets/[id]/page.tsx
+- [ ] T039 [P] [US3] Create Zod validation schemas for Assignment (teamMemberId, ciTicketId, allocationPercentage 1-100) in src/lib/validators/assignment.ts
+- [ ] T040 [P] [US3] Implement proficiency match scoring service: compute weighted score based on component overlap between member proficiencies and ticket components per data-model.md formula in src/lib/services/proficiency.ts
+- [ ] T041 [US3] Implement bandwidth calculation service: compute available bandwidth for a member in a date range (100 - housekeeping - sum of overlapping assignment allocations) in src/lib/services/bandwidth.ts
+- [ ] T042 [US3] Implement Assignment service: create (with proficiency score + bandwidth warning), update allocation, delete, validate over-allocation per FR-006/FR-007 in src/lib/services/assignments.ts
+- [ ] T043 [P] [US3] Implement Assignment API route POST (create with proficiency match score and over-allocation warnings in response) in src/app/api/assignments/route.ts
+- [ ] T044 [P] [US3] Implement Assignment API routes PUT (update allocation with recalculated warnings) and DELETE in src/app/api/assignments/[id]/route.ts
+- [ ] T045 [US3] Create allocation-form component with member selector showing proficiency match scores, allocation percentage input, and warning display in src/components/features/allocation-form.tsx
+- [ ] T046 [US3] Integrate assignment panel into CI ticket detail page: list current assignments with allocation %, add assignment via allocation-form, edit/remove assignments in src/app/ci-tickets/[id]/page.tsx
 
 **Checkpoint**: Assignment workflow is fully functional. Members can be assigned to tickets with proficiency matching, bandwidth tracking, and over-allocation warnings.
 
@@ -130,10 +130,10 @@
 
 ### Implementation for User Story 4
 
-- [x] T047 [US4] Implement dashboard bandwidth API route GET with date range parameters, sorting, and aggregated bandwidth breakdown per member per contracts/api.md in src/app/api/dashboard/bandwidth/route.ts
-- [x] T048 [P] [US4] Create bandwidth-bar component showing stacked horizontal bar (housekeeping + ticket allocations + available) with color coding and over-allocation flag in src/components/features/bandwidth-bar.tsx
-- [x] T049 [P] [US4] Create date-range-picker component for selecting dashboard date range in src/components/features/date-range-picker.tsx
-- [x] T050 [US4] Create bandwidth dashboard page with date-range-picker, sortable/filterable member list with bandwidth-bars, over-allocation highlighting, and click-through to member details in src/app/dashboard/page.tsx
+- [ ] T047 [US4] Implement dashboard bandwidth API route GET with date range parameters, sorting, and aggregated bandwidth breakdown per member per contracts/api.md in src/app/api/dashboard/bandwidth/route.ts
+- [ ] T048 [P] [US4] Create bandwidth-bar component showing stacked horizontal bar (housekeeping + ticket allocations + available) with color coding and over-allocation flag in src/components/features/bandwidth-bar.tsx
+- [ ] T049 [P] [US4] Create date-range-picker component for selecting dashboard date range in src/components/features/date-range-picker.tsx
+- [ ] T050 [US4] Create bandwidth dashboard page with date-range-picker, sortable/filterable member list with bandwidth-bars, over-allocation highlighting, and click-through to member details in src/app/dashboard/page.tsx
 
 **Checkpoint**: Dashboard is fully functional. Team lead can view bandwidth allocation for all members across any date range with visual over-allocation indicators.
 
@@ -147,11 +147,11 @@
 
 ### Implementation for User Story 5
 
-- [x] T051 [P] [US5] Create Zod validation schemas for feasibility assessment request (componentIds, startDate, endDate, requiredAllocation) in src/lib/validators/feasibility.ts
-- [x] T052 [US5] Implement feasibility assessment service: rank candidates by proficiency match + bandwidth, compute earliest start date when no capacity exists, identify skill gaps per FR-010 in src/lib/services/feasibility.ts
-- [x] T053 [US5] Implement feasibility API route POST returning ranked candidates, earliest start date, skill gaps, and summary per contracts/api.md in src/app/api/feasibility/route.ts
-- [x] T054 [US5] Create feasibility-results component showing ranked candidate cards (match score, bandwidth bar, current allocations), skill gap warnings, and earliest start date callout in src/components/features/feasibility-results.tsx
-- [x] T055 [US5] Add feasibility assessment trigger and results panel to CI ticket detail page (for unassigned/new tickets) in src/app/ci-tickets/[id]/page.tsx
+- [ ] T051 [P] [US5] Create Zod validation schemas for feasibility assessment request (componentIds, startDate, endDate, requiredAllocation) in src/lib/validators/feasibility.ts
+- [ ] T052 [US5] Implement feasibility assessment service: rank candidates by proficiency match + bandwidth, compute earliest start date when no capacity exists, identify skill gaps per FR-010 in src/lib/services/feasibility.ts
+- [ ] T053 [US5] Implement feasibility API route POST returning ranked candidates, earliest start date, skill gaps, and summary per contracts/api.md in src/app/api/feasibility/route.ts
+- [ ] T054 [US5] Create feasibility-results component showing ranked candidate cards (match score, bandwidth bar, current allocations), skill gap warnings, and earliest start date callout in src/components/features/feasibility-results.tsx
+- [ ] T055 [US5] Add feasibility assessment trigger and results panel to CI ticket detail page (for unassigned/new tickets) in src/app/ci-tickets/[id]/page.tsx
 
 **Checkpoint**: Feasibility assessment is fully functional. Team lead can analyze any new CI ticket for team capacity, skill matching, and scheduling.
 
@@ -161,12 +161,12 @@
 
 **Purpose**: Quality improvements affecting multiple user stories
 
-- [x] T056 [P] Create database seed script with realistic sample data (5 members, 8 components, 6 CI tickets, 10 assignments) in src/lib/db/seed.ts
-- [x] T057 [P] Add loading skeletons, empty states, and error boundaries to all pages (team-members, ci-tickets, dashboard, components-manage)
-- [x] T058 [P] Add toast notifications for all CRUD success/error operations across the application
-- [x] T059 Verify all database queries use indexes per data-model.md; add missing indexes if needed in src/lib/db/schema.ts
-- [x] T060 Accessibility audit: verify keyboard navigation and screen reader compatibility on all interactive elements (WCAG 2.1 AA)
-- [x] T061 Run quickstart.md validation: follow the quickstart guide end-to-end on a clean checkout to verify setup instructions
+- [ ] T056 [P] Create database seed script with realistic sample data (5 members, 8 components, 6 CI tickets, 10 assignments) in src/lib/db/seed.ts
+- [ ] T057 [P] Add loading skeletons, empty states, and error boundaries to all pages (team-members, ci-tickets, dashboard, components-manage)
+- [ ] T058 [P] Add toast notifications for all CRUD success/error operations across the application
+- [ ] T059 Verify all database queries use indexes per data-model.md; add missing indexes if needed in src/lib/db/schema.ts
+- [ ] T060 Accessibility audit: verify keyboard navigation and screen reader compatibility on all interactive elements (WCAG 2.1 AA)
+- [ ] T061 Run quickstart.md validation: follow the quickstart guide end-to-end on a clean checkout to verify setup instructions
 
 ---
 
