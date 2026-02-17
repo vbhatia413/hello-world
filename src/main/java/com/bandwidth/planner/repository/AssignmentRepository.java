@@ -1,0 +1,23 @@
+package com.bandwidth.planner.repository;
+
+import com.bandwidth.planner.entity.Assignment;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+
+public interface AssignmentRepository extends JpaRepository<Assignment, String> {
+    Optional<Assignment> findByTeamMemberIdAndCiTicketId(String teamMemberId, String ciTicketId);
+    List<Assignment> findByTeamMemberId(String teamMemberId);
+    List<Assignment> findByCiTicketId(String ciTicketId);
+
+    @Query("SELECT a FROM Assignment a WHERE a.teamMember.id = :memberId " +
+           "AND a.ciTicket.startDate <= :endDate AND a.ciTicket.endDate >= :startDate " +
+           "AND a.ciTicket.status IN ('OPEN', 'IN_PROGRESS')")
+    List<Assignment> findOverlappingActiveAssignments(
+            @Param("memberId") String memberId,
+            @Param("startDate") LocalDate startDate,
+            @Param("endDate") LocalDate endDate);
+}

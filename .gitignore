@@ -1,14 +1,25 @@
-# dependencies
-node_modules/
-.pnp/
-.pnp.js
+# Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
 
-# testing
-coverage/
+# Java
+*.class
+*.jar
+*.war
+*.ear
+*.logs
+hs_err_pid*
 
-# next.js
-.next/
-out/
+# Frontend dependencies
+frontend/node_modules/
+frontend/dist/
+frontend/.pnp/
+frontend/.pnp.js
+
+# Frontend testing
+frontend/coverage/
 
 # production
 build/
@@ -30,19 +41,16 @@ yarn-error.log*
 .env*.local
 .env
 
-# vercel
-.vercel
-
-# typescript
-*.tsbuildinfo
-next-env.d.ts
-
 # database
 *.db
 *.db-journal
 *.db-shm
 *.db-wal
 
+# Next.js (legacy)
+.next/
+
 # IDE
 .vscode/
 .idea/
+*.iml
