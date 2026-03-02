@@ -5,6 +5,7 @@ import com.bandwidth.planner.dto.request.UpdateCITicketRequest;
 import com.bandwidth.planner.entity.CITicket;
 import com.bandwidth.planner.entity.CITicketComponent;
 import com.bandwidth.planner.entity.Component;
+import com.bandwidth.planner.entity.enums.ComplexityFlag;
 import com.bandwidth.planner.entity.enums.TicketStatus;
 import com.bandwidth.planner.exception.InvalidStateTransitionException;
 import com.bandwidth.planner.exception.ResourceNotFoundException;
@@ -14,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.HashSet;
 import java.util.List;
 
 @Service
@@ -45,6 +47,10 @@ public class CITicketService {
         ticket.setDescription(request.description());
         ticket.setStartDate(LocalDate.parse(request.startDate()));
         ticket.setEndDate(LocalDate.parse(request.endDate()));
+        ticket.setRomSize(request.romSize());
+        if (request.complexityFlags() != null) {
+            ticket.setComplexityFlags(new HashSet<>(request.complexityFlags()));
+        }
 
         for (String componentId : request.componentIds()) {
             Component comp = componentRepo.findById(componentId)
@@ -65,6 +71,10 @@ public class CITicketService {
         if (request.description() != null) ticket.setDescription(request.description());
         if (request.startDate() != null) ticket.setStartDate(LocalDate.parse(request.startDate()));
         if (request.endDate() != null) ticket.setEndDate(LocalDate.parse(request.endDate()));
+        if (request.romSize() != null) ticket.setRomSize(request.romSize());
+        if (request.complexityFlags() != null) {
+            ticket.setComplexityFlags(new HashSet<>(request.complexityFlags()));
+        }
 
         if (request.componentIds() != null) {
             ticket.getTicketComponents().clear();

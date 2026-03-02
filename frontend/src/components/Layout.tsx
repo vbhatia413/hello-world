@@ -6,6 +6,8 @@ const navItems = [
   { path: '/team-members', label: 'Team Members' },
   { path: '/ci-tickets', label: 'CI Tickets' },
   { path: '/components-manage', label: 'Components' },
+  { path: '/settings/capacity', label: 'Capacity Settings' },
+  { path: '/scenarios', label: 'Scenario Planner' },
 ];
 
 export default function Layout() {

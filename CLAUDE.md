@@ -3,6 +3,8 @@
 Auto-generated from all feature plans. Last updated: 2026-02-14
 
 ## Active Technologies
+- Java 21 (backend), TypeScript 5.5 (frontend) + Spring Boot 3.4.2, Spring Data JPA, Spring Validation (backend); (002-team-bandwidth-planner)
+- SQLite via `sqlite-jdbc` 3.45.3.0 + Hibernate Community Dialects; file `dev.db` (002-team-bandwidth-planner)
 
 - TypeScript 5.x + Next.js 14 (App Router), Drizzle ORM, (001-team-bandwidth-planner)
 
@@ -22,6 +24,7 @@ npm test && npm run lint
 TypeScript 5.x: Follow standard conventions
 
 ## Recent Changes
+- 002-team-bandwidth-planner: Added Java 21 (backend), TypeScript 5.5 (frontend) + Spring Boot 3.4.2, Spring Data JPA, Spring Validation (backend);
 
 - 001-team-bandwidth-planner: Added TypeScript 5.x + Next.js 14 (App Router), Drizzle ORM,
 

@@ -8,6 +8,5 @@ public record UpdateTeamMemberRequest(
         String name,
         String role,
         @Email String email,
-        @Min(0) @Max(100) Integer housekeepingAllocation,
         @Valid List<CreateTeamMemberRequest.ProficiencyEntry> proficiencies
 ) {}

@@ -9,6 +9,8 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import java.util.Map;
+
 import java.util.List;
 
 @RestControllerAdvice
@@ -45,5 +47,11 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleIllegalArgument(IllegalArgumentException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(new ErrorResponse(new ErrorBody("VALIDATION_ERROR", ex.getMessage(), null)));
+    }
+
+    @ExceptionHandler(DecompositionRequiredException.class)
+    public ResponseEntity<ErrorResponse> handleDecomposition(DecompositionRequiredException ex) {
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY)
+                .body(new ErrorResponse(new ErrorBody("DECOMPOSITION_REQUIRED", ex.getMessage(), null)));
     }
 }

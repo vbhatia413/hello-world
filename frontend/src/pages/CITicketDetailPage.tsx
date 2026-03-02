@@ -4,12 +4,13 @@ import Button from '../components/ui/Button';
 import Badge from '../components/ui/Badge';
 import Card from '../components/ui/Card';
 import AllocationForm from '../components/features/AllocationForm';
+import RomSizeBadge from '../components/features/RomSizeBadge';
 import FeasibilityResults from '../components/features/FeasibilityResults';
 import { ciTicketApi } from '../api/ci-tickets';
 import { teamMemberApi } from '../api/team-members';
 import { assignmentApi } from '../api/assignments';
 import { feasibilityApi } from '../api/feasibility';
-import { CITicketData, TeamMemberData, FeasibilityResult, TicketStatus, VALID_STATUS_TRANSITIONS } from '../types';
+import { CITicketData, TeamMemberData, FeasibilityResult, TicketStatus, VALID_STATUS_TRANSITIONS, COMPLEXITY_FLAG_LABELS, ComplexityFlag } from '../types';
 import { showToast } from '../components/ui/Toast';
 
 const statusVariant: Record<TicketStatus, 'default' | 'secondary' | 'success' | 'muted'> = {
@@ -99,6 +100,38 @@ export default function CITicketDetailPage() {
       {ticket.description && (
         <Card>
           <p className="text-sm text-gray-600">{ticket.description}</p>
+        </Card>
+      )}
+
+      {ticket.romSize && (
+        <Card>
+          <h2 className="font-semibold mb-3">ROM Sizing</h2>
+          <div className="space-y-2">
+            <div className="flex items-center gap-3">
+              <span className="text-sm text-gray-500 w-32">Size:</span>
+              <RomSizeBadge size={ticket.romSize} showDecompositionWarning={false} />
+            </div>
+            {ticket.requiresDecomposition && (
+              <div className="mt-2 p-3 bg-red-50 border border-red-200 rounded-md">
+                <p className="text-sm text-red-700 font-medium">⚠ Decomposition Required</p>
+                <p className="text-xs text-red-600 mt-1">
+                  Tickets of this size must be broken into phases before assignment can proceed.
+                </p>
+              </div>
+            )}
+            {ticket.complexityFlags && ticket.complexityFlags.length > 0 && (
+              <div className="mt-2">
+                <p className="text-sm text-gray-500 mb-1">Complexity Flags:</p>
+                <ul className="list-disc list-inside space-y-0.5">
+                  {ticket.complexityFlags.map((flag) => (
+                    <li key={flag} className="text-sm text-gray-700">
+                      {COMPLEXITY_FLAG_LABELS[flag as ComplexityFlag]}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
         </Card>
       )}
 

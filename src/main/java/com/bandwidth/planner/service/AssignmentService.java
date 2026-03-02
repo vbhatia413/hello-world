@@ -8,6 +8,7 @@ import com.bandwidth.planner.entity.Assignment;
 import com.bandwidth.planner.entity.CITicket;
 import com.bandwidth.planner.entity.TeamMember;
 import com.bandwidth.planner.exception.ConflictException;
+import com.bandwidth.planner.exception.DecompositionRequiredException;
 import com.bandwidth.planner.exception.ResourceNotFoundException;
 import com.bandwidth.planner.mapper.AssignmentMapper;
 import com.bandwidth.planner.repository.AssignmentRepository;
@@ -47,6 +48,20 @@ public class AssignmentService {
         CITicket ticket = ticketRepo.findById(request.ciTicketId())
                 .orElseThrow(() -> new ResourceNotFoundException("CI ticket not found: " + request.ciTicketId()));
 
+        if (ticket.getRomSize() != null && ticket.getRomSize().isRequiresDecomposition()) {
+            throw new DecompositionRequiredException(
+                    "Cannot assign to ticket '" + ticket.getTitle() + "': size " +
+                    ticket.getRomSize().name() + " requires phase decomposition before assignment");
+        }
+
+        int remaining = bandwidthService.computeRemainingPool(ticket.getStartDate(), ticket.getEndDate());
+        if (remaining < request.allocationPercentage()) {
+            throw new IllegalArgumentException(
+                    "Assignment would breach team capacity reserve: remaining assignable pool is " +
+                    remaining + "%, requested " + request.allocationPercentage() + "%" +
+                    " (shortfall: " + (request.allocationPercentage() - remaining) + "%)");
+        }
+
         assignmentRepo.findByTeamMemberIdAndCiTicketId(request.teamMemberId(), request.ciTicketId())
                 .ifPresent(a -> { throw new ConflictException("Assignment already exists for this member and ticket"); });
 
@@ -85,11 +100,16 @@ public class AssignmentService {
 
     private List<ApiWarning> checkOverAllocation(TeamMember member, CITicket ticket, String excludeId) {
         List<ApiWarning> warnings = new ArrayList<>();
-        int available = bandwidthService.computeAvailableBandwidth(
-                member.getId(), ticket.getStartDate(), ticket.getEndDate(), excludeId);
 
+        int totalAllocation = assignmentRepo
+                .findOverlappingActiveAssignments(member.getId(), ticket.getStartDate(), ticket.getEndDate())
+                .stream()
+                .filter(a -> excludeId == null || !excludeId.equals(a.getId()))
+                .mapToInt(Assignment::getAllocationPercentage)
+                .sum();
+
+        int available = 100 - totalAllocation;
         if (available < 0) {
-            int totalAllocation = 100 - available;
             warnings.add(new ApiWarning(
                     "OVER_ALLOCATION",
                     member.getName() + " is over-allocated by " + (-available) + "% during " +

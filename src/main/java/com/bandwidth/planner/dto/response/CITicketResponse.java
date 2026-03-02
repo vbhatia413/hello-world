@@ -1,6 +1,7 @@
 package com.bandwidth.planner.dto.response;
 
 import java.util.List;
+import java.util.Set;
 
 public record CITicketResponse(
         String id,
@@ -9,6 +10,9 @@ public record CITicketResponse(
         String startDate,
         String endDate,
         String status,
+        String romSize,
+        Set<String> complexityFlags,
+        boolean requiresDecomposition,
         List<ComponentRef> components,
         List<AssignmentRef> assignments,
         String createdAt,

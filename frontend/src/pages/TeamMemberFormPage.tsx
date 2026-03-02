@@ -15,7 +15,6 @@ export default function TeamMemberFormPage() {
   const [name, setName] = useState('');
   const [role, setRole] = useState('');
   const [email, setEmail] = useState('');
-  const [housekeeping, setHousekeeping] = useState(20);
   const [proficiencies, setProficiencies] = useState<{ componentId: string; level: ProficiencyLevel }[]>([]);
   const [components, setComponents] = useState<ComponentData[]>([]);
   const [loading, setLoading] = useState(false);
@@ -27,7 +26,6 @@ export default function TeamMemberFormPage() {
         setName(m.name);
         setRole(m.role);
         setEmail(m.email);
-        setHousekeeping(m.housekeepingAllocation);
         setProficiencies(m.proficiencies.map((p) => ({ componentId: p.component.id, level: p.level })));
       }).catch(console.error);
     }
@@ -55,7 +53,7 @@ export default function TeamMemberFormPage() {
     e.preventDefault();
     setLoading(true);
     try {
-      const data = { name, role, email, housekeepingAllocation: housekeeping, proficiencies };
+      const data = { name, role, email, proficiencies };
       if (isEdit) {
         await teamMemberApi.update(id, data);
         showToast('Team member updated', 'success');
@@ -93,14 +91,6 @@ export default function TeamMemberFormPage() {
             <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required
               className="w-full border rounded-md px-3 py-2" />
           </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Housekeeping Allocation: {housekeeping}%
-            </label>
-            <input type="range" min={0} max={100} value={housekeeping}
-              onChange={(e) => setHousekeeping(Number(e.target.value))} className="w-full" />
-          </div>
-
           <div>
             <div className="flex justify-between items-center mb-2">
               <label className="text-sm font-medium text-gray-700">Proficiencies</label>

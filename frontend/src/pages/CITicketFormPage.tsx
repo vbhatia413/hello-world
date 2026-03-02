@@ -4,8 +4,10 @@ import Button from '../components/ui/Button';
 import Card from '../components/ui/Card';
 import { ciTicketApi } from '../api/ci-tickets';
 import { componentApi } from '../api/components';
-import { ComponentData } from '../types';
+import { ComponentData, RomSize, ComplexityFlag, ROM_SIZE_OPTIONS, COMPLEXITY_FLAG_LABELS } from '../types';
 import { showToast } from '../components/ui/Toast';
+
+const COMPLEXITY_FLAGS = Object.keys(COMPLEXITY_FLAG_LABELS) as ComplexityFlag[];
 
 export default function CITicketFormPage() {
   const navigate = useNavigate();
@@ -13,6 +15,8 @@ export default function CITicketFormPage() {
   const [description, setDescription] = useState('');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
+  const [romSize, setRomSize] = useState<RomSize>('M');
+  const [complexityFlags, setComplexityFlags] = useState<ComplexityFlag[]>([]);
   const [selectedComponentIds, setSelectedComponentIds] = useState<string[]>([]);
   const [components, setComponents] = useState<ComponentData[]>([]);
   const [loading, setLoading] = useState(false);
@@ -27,6 +31,15 @@ export default function CITicketFormPage() {
     );
   }
 
+  function toggleFlag(flag: ComplexityFlag) {
+    setComplexityFlags((prev) =>
+      prev.includes(flag) ? prev.filter((f) => f !== flag) : [...prev, flag]
+    );
+  }
+
+  const selectedRomOption = ROM_SIZE_OPTIONS.find((o) => o.value === romSize);
+  const requiresDecomposition = romSize === 'XXL' || romSize === 'XXXL';
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (selectedComponentIds.length === 0) {
@@ -35,7 +48,15 @@ export default function CITicketFormPage() {
     }
     setLoading(true);
     try {
-      await ciTicketApi.create({ title, description: description || undefined, startDate, endDate, componentIds: selectedComponentIds });
+      await ciTicketApi.create({
+        title,
+        description: description || undefined,
+        startDate,
+        endDate,
+        romSize,
+        complexityFlags: complexityFlags.length > 0 ? complexityFlags : undefined,
+        componentIds: selectedComponentIds,
+      });
       showToast('Ticket created', 'success');
       navigate('/ci-tickets');
     } catch (err: unknown) {
@@ -70,6 +91,43 @@ export default function CITicketFormPage() {
               <label className="block text-sm font-medium text-gray-700 mb-1">End Date *</label>
               <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} required
                 className="w-full border rounded-md px-3 py-2" />
+            </div>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">ROM Size *</label>
+            <select value={romSize} onChange={(e) => setRomSize(e.target.value as RomSize)} required
+              className="w-full border rounded-md px-3 py-2">
+              {ROM_SIZE_OPTIONS.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.value} — {o.loe} (typical elapsed: {o.elapsed})
+                </option>
+              ))}
+            </select>
+            {selectedRomOption && (
+              <p className="mt-1 text-xs text-gray-500">
+                LOE: {selectedRomOption.loe} · Elapsed: {selectedRomOption.elapsed}
+              </p>
+            )}
+            {requiresDecomposition && (
+              <p className="mt-1 text-xs text-red-600 font-medium">
+                ⚠ Tickets of this size must be broken into phases before assignment.
+              </p>
+            )}
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Complexity Flags</label>
+            <div className="space-y-1.5">
+              {COMPLEXITY_FLAGS.map((flag) => (
+                <label key={flag} className="flex items-center gap-2 text-sm cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={complexityFlags.includes(flag)}
+                    onChange={() => toggleFlag(flag)}
+                    className="rounded"
+                  />
+                  <span>{COMPLEXITY_FLAG_LABELS[flag]}</span>
+                </label>
+              ))}
             </div>
           </div>
           <div>

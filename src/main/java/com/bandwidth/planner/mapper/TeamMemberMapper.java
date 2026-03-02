@@ -25,7 +25,6 @@ public final class TeamMemberMapper {
                 member.getName(),
                 member.getRole(),
                 member.getEmail(),
-                member.getHousekeepingAllocation(),
                 proficiencies,
                 member.getCreatedAt().toString(),
                 member.getUpdatedAt().toString()

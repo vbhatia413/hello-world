@@ -8,7 +8,6 @@ public record CreateTeamMemberRequest(
         @NotBlank String name,
         @NotBlank String role,
         @NotBlank @Email String email,
-        @Min(0) @Max(100) Integer housekeepingAllocation,
         @Valid List<ProficiencyEntry> proficiencies
 ) {
     public record ProficiencyEntry(

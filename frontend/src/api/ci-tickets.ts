@@ -1,11 +1,13 @@
 import { api } from './client';
-import { CITicketData, TicketStatus } from '../types';
+import { CITicketData, TicketStatus, RomSize, ComplexityFlag } from '../types';
 
 interface CreateCITicketInput {
   title: string;
   description?: string;
   startDate: string;
   endDate: string;
+  romSize: RomSize;
+  complexityFlags?: ComplexityFlag[];
   componentIds: string[];
 }
 

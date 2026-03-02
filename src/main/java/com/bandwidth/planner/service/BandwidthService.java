@@ -19,31 +19,46 @@ public class BandwidthService {
 
     private final TeamMemberRepository memberRepo;
     private final AssignmentRepository assignmentRepo;
+    private final CapacityReserveService capacityReserveService;
 
-    public BandwidthService(TeamMemberRepository memberRepo, AssignmentRepository assignmentRepo) {
+    public BandwidthService(TeamMemberRepository memberRepo,
+                            AssignmentRepository assignmentRepo,
+                            CapacityReserveService capacityReserveService) {
         this.memberRepo = memberRepo;
         this.assignmentRepo = assignmentRepo;
+        this.capacityReserveService = capacityReserveService;
     }
 
-    public int computeAvailableBandwidth(String memberId, LocalDate startDate, LocalDate endDate, String excludeAssignmentId) {
-        TeamMember member = memberRepo.findById(memberId).orElse(null);
-        if (member == null) return 0;
+    public int computeAssignablePool(LocalDate startDate, LocalDate endDate) {
+        int memberCount = (int) memberRepo.count();
+        int reservePct = capacityReserveService.getReservePercentage();
+        int totalTeamCapacity = memberCount * 100;
+        int reservePool = totalTeamCapacity * reservePct / 100;
+        return totalTeamCapacity - reservePool;
+    }
 
-        List<Assignment> overlapping = assignmentRepo.findOverlappingActiveAssignments(memberId, startDate, endDate);
-        int ticketSum = overlapping.stream()
-                .filter(a -> excludeAssignmentId == null || !a.getId().equals(excludeAssignmentId))
-                .mapToInt(Assignment::getAllocationPercentage)
-                .sum();
+    public int computeTotalAssigned(LocalDate startDate, LocalDate endDate) {
+        return assignmentRepo.sumOverlappingActiveAllocations(startDate, endDate);
+    }
 
-        return 100 - member.getHousekeepingAllocation() - ticketSum;
+    public int computeRemainingPool(LocalDate startDate, LocalDate endDate) {
+        return computeAssignablePool(startDate, endDate) - computeTotalAssigned(startDate, endDate);
     }
 
     public BandwidthResponse computeDashboard(LocalDate startDate, LocalDate endDate) {
         List<TeamMember> members = memberRepo.findAll();
-        List<MemberBandwidth> data = new ArrayList<>();
+        int memberCount = members.size();
+        int reservePct = capacityReserveService.getReservePercentage();
+        int totalTeamCapacity = memberCount * 100;
+        int reservePool = totalTeamCapacity * reservePct / 100;
+        int assignablePool = totalTeamCapacity - reservePool;
+
+        List<MemberBandwidth> memberData = new ArrayList<>();
+        int totalAssigned = 0;
 
         for (TeamMember member : members) {
-            List<Assignment> overlapping = assignmentRepo.findOverlappingActiveAssignments(member.getId(), startDate, endDate);
+            List<Assignment> overlapping = assignmentRepo.findOverlappingActiveAssignments(
+                    member.getId(), startDate, endDate);
 
             List<TicketAllocation> ticketAllocations = overlapping.stream()
                     .map(a -> new TicketAllocation(
@@ -54,19 +69,25 @@ public class BandwidthService {
                     ))
                     .toList();
 
-            int ticketSum = overlapping.stream().mapToInt(Assignment::getAllocationPercentage).sum();
-            int totalAllocated = member.getHousekeepingAllocation() + ticketSum;
+            int memberTicketSum = overlapping.stream().mapToInt(Assignment::getAllocationPercentage).sum();
+            totalAssigned += memberTicketSum;
 
-            data.add(new MemberBandwidth(
+            memberData.add(new MemberBandwidth(
                     new MemberRef(member.getId(), member.getName(), member.getRole()),
-                    member.getHousekeepingAllocation(),
                     ticketAllocations,
-                    totalAllocated,
-                    100 - totalAllocated,
-                    totalAllocated > 100
+                    memberTicketSum,
+                    100 - memberTicketSum,
+                    memberTicketSum > 100
             ));
         }
 
-        return new BandwidthResponse(data, new DateRange(startDate.toString(), endDate.toString()));
+        int remainingPool = assignablePool - totalAssigned;
+
+        return new BandwidthResponse(
+                new Reserve(reservePct, totalTeamCapacity, reservePool, assignablePool),
+                memberData,
+                new Totals(totalAssigned, remainingPool, totalAssigned > assignablePool),
+                new DateRange(startDate.toString(), endDate.toString())
+        );
     }
 }

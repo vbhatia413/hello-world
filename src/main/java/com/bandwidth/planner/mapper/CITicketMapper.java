@@ -7,6 +7,8 @@ import com.bandwidth.planner.dto.response.CITicketResponse.MemberRef;
 import com.bandwidth.planner.entity.CITicket;
 
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 public final class CITicketMapper {
 
@@ -25,6 +27,13 @@ public final class CITicketMapper {
                 ))
                 .toList();
 
+        Set<String> complexityFlags = ticket.getComplexityFlags().stream()
+                .map(Enum::name)
+                .collect(Collectors.toSet());
+
+        boolean requiresDecomposition = ticket.getRomSize() != null
+                && ticket.getRomSize().isRequiresDecomposition();
+
         return new CITicketResponse(
                 ticket.getId(),
                 ticket.getTitle(),
@@ -32,6 +41,9 @@ public final class CITicketMapper {
                 ticket.getStartDate().toString(),
                 ticket.getEndDate().toString(),
                 ticket.getStatus().name(),
+                ticket.getRomSize() != null ? ticket.getRomSize().name() : null,
+                complexityFlags,
+                requiresDecomposition,
                 components,
                 assignments,
                 ticket.getCreatedAt().toString(),

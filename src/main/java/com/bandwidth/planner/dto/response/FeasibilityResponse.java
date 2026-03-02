@@ -5,10 +5,33 @@ import java.util.List;
 public record FeasibilityResponse(FeasibilityData data) {
 
     public record FeasibilityData(
+            RomProjection romProjection,
             List<Candidate> candidates,
             String earliestStartDate,
+            CapacityGap capacityGap,
             List<SkillGap> skillGaps,
             Summary summary
+    ) {}
+
+    public record RomProjection(
+            String size,
+            int minLoeDays,
+            Integer maxLoeDays,
+            Integer minElapsedWeeks,
+            Integer maxElapsedWeeks,
+            boolean requiresDecomposition
+    ) {}
+
+    public record CapacityGap(
+            String message,
+            List<BlockingTicket> blockingTickets
+    ) {}
+
+    public record BlockingTicket(
+            String id,
+            String title,
+            int allocationImpact,
+            String endDate
     ) {}
 
     public record Candidate(
@@ -44,6 +67,7 @@ public record FeasibilityResponse(FeasibilityData data) {
             int totalCandidates,
             int fullMatchCandidates,
             int partialMatchCandidates,
-            boolean hasSkillGaps
+            boolean hasSkillGaps,
+            boolean horizonExceeded
     ) {}
 }

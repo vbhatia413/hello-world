@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Button from '../components/ui/Button';
-import Badge from '../components/ui/Badge';
 import ProficiencyBadge from '../components/features/ProficiencyBadge';
 import { teamMemberApi } from '../api/team-members';
 import { TeamMemberData } from '../types';
@@ -48,7 +47,6 @@ export default function TeamMembersPage() {
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Name</th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Role</th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Email</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Housekeeping</th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Proficiencies</th>
                 <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Actions</th>
               </tr>
@@ -59,7 +57,6 @@ export default function TeamMembersPage() {
                   <td className="px-6 py-4 font-medium">{m.name}</td>
                   <td className="px-6 py-4 text-sm text-gray-500">{m.role}</td>
                   <td className="px-6 py-4 text-sm text-gray-500">{m.email}</td>
-                  <td className="px-6 py-4 text-sm"><Badge>{m.housekeepingAllocation}%</Badge></td>
                   <td className="px-6 py-4">
                     <div className="flex gap-1 flex-wrap">
                       {m.proficiencies.map((p) => (

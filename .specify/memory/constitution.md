@@ -1,28 +1,28 @@
 <!--
   Sync Impact Report
   ==================================================
-  Version change: (new) → 1.0.0
-  Modified principles: N/A (initial ratification)
+  Version change: 1.0.0 → 1.1.0
+  Modified principles: None (existing principles I–IV unchanged)
   Added sections:
-    - Principle I: Code Quality
-    - Principle II: Testing Standards
-    - Principle III: User Experience Consistency
-    - Principle IV: Performance Requirements
-    - Development Standards (Section 2)
-    - Quality Gates (Section 3)
-    - Governance
+    - Principle V: Team Capacity Reserve
+    - Principle VI: ROM-Based CI Ticket Sizing
+    - Principle VII: Feasibility and Start Date Determination
+    - Principle VIII: Scenario Planning
   Removed sections:
-    - Template Principle 5 (user requested 4 principles)
+    - Per-member housekeeping allocation model (replaced by team-level reserve in Principle V)
   Templates requiring updates:
     ✅ .specify/templates/plan-template.md — no changes needed
        (Constitution Check section is dynamically populated)
     ✅ .specify/templates/spec-template.md — no changes needed
-       (user stories and requirements align with principles)
+       (new principles apply to planning/capacity layer, not spec structure)
     ✅ .specify/templates/tasks-template.md — no changes needed
-       (test-first pattern and phases align with principles)
+       (task structure unchanged; ROM sizing and capacity are spec/plan concerns)
     ✅ No command files found in .specify/templates/commands/
     ✅ README.md — no constitution references to update
-  Follow-up TODOs: None
+  Follow-up TODOs:
+    - specs/002-team-bandwidth-planner/spec.md references per-member housekeeping
+      allocation; should be updated to reflect team-level reserve model per Principle V
+    - specs/team-bandwidth-copy/spec.md same as above (legacy branch)
   ==================================================
 -->
 
@@ -113,6 +113,111 @@ the widest possible audience.
 user trust, increases infrastructure cost, and compounds over
 time if not gated proactively.
 
+### V. Team Capacity Reserve
+
+- A configurable percentage of total team capacity (default:
+  20%) MUST always be reserved for support, ad-hoc, production
+  bug, and product support tasks.
+- This reserve applies at the **team level**, not per individual
+  member. Per-member housekeeping allocation is replaced by this
+  team-level reserve model.
+- The reserve percentage MUST be configurable by the team lead
+  and MUST be visible at all times on the bandwidth dashboard.
+- No CI ticket assignment MUST be permitted if it would reduce
+  available team capacity below the configured reserve
+  percentage.
+- All bandwidth calculations MUST deduct the reserve first,
+  before any CI ticket allocation is applied.
+
+**Rationale**: Unplanned work is inevitable. Protecting a
+defined slice of capacity prevents CI ticket commitments from
+crowding out urgent support and production needs, and provides
+a realistic picture of assignable capacity.
+
+### VI. ROM-Based CI Ticket Sizing
+
+- Every CI ticket MUST be assigned a ROM (Rough Order of
+  Magnitude) T-shirt size at creation time. Tickets without a
+  size MUST NOT proceed to assignment.
+- The following SDLC estimating table defines the standard size
+  tiers and MUST be used as the basis for resource and calendar
+  week estimates:
+
+  | Size  | LOE Range (days) | LOE Weeks  | Typical Elapsed Delivery Time           |
+  |-------|-----------------|------------|-----------------------------------------|
+  | XS    | 0–10            | ≤2 wks     | 1–3 wks                                 |
+  | S     | 10–20           | 2–4 wks    | 3–6 wks                                 |
+  | M     | 20–40           | 4–8 wks    | 6–12 wks                                |
+  | ML    | 40–70           | 8–14 wks   | Varies – 6 to 12 wks based on resources |
+  | L     | 70–120          | 14–24 wks  | Varies – needs design & resource count  |
+  | XL    | 120–190         | 24–38 wks  | Varies – needs design & resource count  |
+  | XXL   | 190–384         | 38–78 wks  | Must be broken into phases              |
+  | XXXL  | 385+            | >78 wks    | Must be broken into phases              |
+
+- The following complexity factors MUST be flagged on the
+  ticket when applicable, as they affect LOE and elapsed time:
+  - Multiple services or products involved → size toward ML
+    or higher; provide LOE per service with integration effort.
+  - Multiple groups involved on same service → provide
+    per-component LOE with integration testing overhead.
+  - Brand-new service or component → assume ML minimum;
+    design and architecture work is required.
+  - Design and architecture time needed → add 1–4 weeks LOE
+    for architecture definition after requirements review.
+  - End-to-end customer testing required → elapsed time
+    tracked separately and NOT included in LOE.
+- Tickets sized XXL or XXXL MUST be flagged for phase
+  decomposition and MUST NOT be assigned as a single unit
+  until broken into smaller deliverable phases.
+
+**Rationale**: Consistent sizing creates a shared language for
+capacity planning, enables the system to reason about resource
+needs and calendar impact, and prevents large undefined efforts
+from entering the assignment pipeline.
+
+### VII. Feasibility and Start Date Determination
+
+- When a new CI ticket is added, the system MUST calculate and
+  display the earliest reasonable start date based on: current
+  team capacity, the configured support reserve (Principle V),
+  active CI ticket assignments, and the ROM size of the new
+  ticket (Principle VI).
+- The feasibility calculation MUST account for: the number of
+  resources needed (derived from the ROM size and LOE range),
+  available bandwidth after the reserve is deducted, and the
+  calendar weeks required per the elapsed time guidance.
+- The system MUST present a clear, human-readable answer to:
+  "Given our current commitments, when can we reasonably start
+  this initiative?"
+- If no start date is feasible within a reasonable horizon
+  (e.g., 6 months), the system MUST clearly communicate the
+  capacity gap and indicate which active CI tickets are
+  contributing to the blockage.
+
+**Rationale**: The primary goal of the planner is to give team
+leads a reliable, data-driven answer to start-date questions —
+replacing guesswork and manual spreadsheet calculations.
+
+### VIII: Scenario Planning
+
+- The system MUST allow the team lead to simulate pausing one
+  or more active CI tickets and immediately recalculate the
+  earliest start date for a new CI ticket under that scenario.
+- Scenario results MUST clearly display: which CI tickets are
+  paused, the capacity freed by each pause, and the new
+  projected start date for the target ticket.
+- Scenarios MUST be non-destructive: they are read-only
+  simulations and MUST NOT alter actual ticket statuses,
+  assignments, or any persisted data.
+- Multiple scenarios MUST be comparable side by side so the
+  team lead can evaluate trade-offs across different pause
+  combinations.
+
+**Rationale**: Real capacity decisions involve trade-offs.
+Scenario planning gives team leads a safe environment to
+explore "what if we paused X?" questions and communicate
+the cost/benefit of reprioritization to stakeholders.
+
 ## Development Standards
 
 - All dependencies MUST be pinned to exact versions; upgrades
@@ -158,4 +263,4 @@ time if not gated proactively.
 - The constitution MUST be reviewed at least once per quarter
   to ensure principles remain relevant and actionable.
 
-**Version**: 1.0.0 | **Ratified**: 2026-02-14 | **Last Amended**: 2026-02-14
+**Version**: 1.1.0 | **Ratified**: 2026-02-14 | **Last Amended**: 2026-03-01

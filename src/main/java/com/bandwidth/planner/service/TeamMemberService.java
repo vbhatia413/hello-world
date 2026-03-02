@@ -51,9 +51,6 @@ public class TeamMemberService {
         member.setName(request.name());
         member.setRole(request.role());
         member.setEmail(request.email());
-        if (request.housekeepingAllocation() != null) {
-            member.setHousekeepingAllocation(request.housekeepingAllocation());
-        }
 
         if (request.proficiencies() != null) {
             for (CreateTeamMemberRequest.ProficiencyEntry entry : request.proficiencies()) {
@@ -80,9 +77,6 @@ public class TeamMemberService {
                     .filter(m -> !m.getId().equals(id))
                     .ifPresent(m -> { throw new ConflictException("Team member with email '" + request.email() + "' already exists"); });
             member.setEmail(request.email());
-        }
-        if (request.housekeepingAllocation() != null) {
-            member.setHousekeepingAllocation(request.housekeepingAllocation());
         }
 
         if (request.proficiencies() != null) {

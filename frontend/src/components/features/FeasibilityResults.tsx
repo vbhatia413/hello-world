@@ -3,10 +3,32 @@ import Card from '../ui/Card';
 import { FeasibilityResult } from '../../types';
 
 export default function FeasibilityResults({ result }: { result: FeasibilityResult }) {
-  const { candidates, earliestStartDate, skillGaps, summary } = result.data;
+  const { romProjection, candidates, earliestStartDate, capacityGap, skillGaps, summary } = result.data;
 
   return (
     <div className="space-y-4">
+      {romProjection && (
+        <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-4">
+          <h3 className="font-semibold text-indigo-800 mb-2">ROM Projection — {romProjection.size}</h3>
+          <div className="grid grid-cols-2 gap-3 text-sm">
+            <div>
+              <span className="text-indigo-600 font-medium">LOE Range: </span>
+              <span className="text-indigo-800">
+                {romProjection.minLoeDays}–{romProjection.maxLoeDays ?? '∞'} days
+              </span>
+            </div>
+            {(romProjection.minElapsedWeeks || romProjection.maxElapsedWeeks) && (
+              <div>
+                <span className="text-indigo-600 font-medium">Elapsed: </span>
+                <span className="text-indigo-800">
+                  {romProjection.minElapsedWeeks ?? '?'}–{romProjection.maxElapsedWeeks ?? '∞'} wks
+                </span>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <Card className="text-center !p-4">
           <div className="text-2xl font-bold">{summary.totalCandidates}</div>
@@ -26,9 +48,28 @@ export default function FeasibilityResults({ result }: { result: FeasibilityResu
         </Card>
       </div>
 
-      {earliestStartDate && (
+      {earliestStartDate && !summary.horizonExceeded && (
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-sm text-blue-800">
-          No one can take full allocation right now. Earliest available start date: <strong>{earliestStartDate}</strong>
+          No capacity available now. Earliest start date: <strong>{earliestStartDate}</strong>
+        </div>
+      )}
+
+      {summary.horizonExceeded && capacityGap && (
+        <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-sm">
+          <p className="text-red-700 font-semibold mb-2">⚠ Horizon Exceeded (180 days)</p>
+          <p className="text-red-600 mb-3">{capacityGap.message}</p>
+          {capacityGap.blockingTickets.length > 0 && (
+            <>
+              <p className="text-red-700 font-medium mb-1">Blocking Tickets:</p>
+              <ul className="space-y-1">
+                {capacityGap.blockingTickets.map((t) => (
+                  <li key={t.id} className="text-red-600">
+                    {t.title} — {t.allocationImpact}% allocated (ends {t.endDate})
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </div>
       )}
 
@@ -59,7 +100,7 @@ export default function FeasibilityResults({ result }: { result: FeasibilityResu
                   Match: {c.proficiencyMatchScore}%
                 </Badge>
                 <Badge variant={c.canTakeFullAllocation ? 'success' : 'destructive'}>
-                  Bandwidth: {c.availableBandwidth}%
+                  Available: {c.availableBandwidth}%
                 </Badge>
               </div>
             </div>

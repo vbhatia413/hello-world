@@ -20,4 +20,20 @@ public interface AssignmentRepository extends JpaRepository<Assignment, String> 
             @Param("memberId") String memberId,
             @Param("startDate") LocalDate startDate,
             @Param("endDate") LocalDate endDate);
+
+    @Query("SELECT COALESCE(SUM(a.allocationPercentage), 0) FROM Assignment a " +
+           "WHERE a.ciTicket.startDate <= :endDate AND a.ciTicket.endDate >= :startDate " +
+           "AND a.ciTicket.status IN ('OPEN', 'IN_PROGRESS')")
+    int sumOverlappingActiveAllocations(
+            @Param("startDate") LocalDate startDate,
+            @Param("endDate") LocalDate endDate);
+
+    @Query("SELECT a FROM Assignment a " +
+           "WHERE a.ciTicket.startDate <= :endDate AND a.ciTicket.endDate >= :startDate " +
+           "AND a.ciTicket.status IN ('OPEN', 'IN_PROGRESS') " +
+           "AND a.ciTicket.id NOT IN :excludedTicketIds")
+    List<Assignment> findOverlappingActiveAssignmentsExcluding(
+            @Param("startDate") LocalDate startDate,
+            @Param("endDate") LocalDate endDate,
+            @Param("excludedTicketIds") List<String> excludedTicketIds);
 }

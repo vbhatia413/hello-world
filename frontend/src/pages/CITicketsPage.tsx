@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Button from '../components/ui/Button';
 import Badge from '../components/ui/Badge';
+import RomSizeBadge from '../components/features/RomSizeBadge';
 import { ciTicketApi } from '../api/ci-tickets';
 import { CITicketData, TicketStatus } from '../types';
 import { showToast } from '../components/ui/Toast';
@@ -53,6 +54,7 @@ export default function CITicketsPage() {
               <tr>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Title</th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ROM</th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date Range</th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Components</th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Assigned</th>
@@ -68,6 +70,9 @@ export default function CITicketsPage() {
                     </Link>
                   </td>
                   <td className="px-6 py-4"><Badge variant={statusVariant[t.status]}>{t.status.replace('_', ' ')}</Badge></td>
+                  <td className="px-6 py-4">
+                    {t.romSize && <RomSizeBadge size={t.romSize} />}
+                  </td>
                   <td className="px-6 py-4 text-sm text-gray-500">{t.startDate} - {t.endDate}</td>
                   <td className="px-6 py-4">
                     <div className="flex gap-1 flex-wrap">

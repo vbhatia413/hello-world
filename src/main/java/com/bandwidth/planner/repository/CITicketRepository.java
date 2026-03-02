@@ -18,6 +18,13 @@ public interface CITicketRepository extends JpaRepository<CITicket, String> {
     @Query("SELECT t FROM CITicket t WHERE t.startDate <= :endDate AND t.endDate >= :startDate")
     List<CITicket> findOverlapping(@Param("startDate") LocalDate startDate, @Param("endDate") LocalDate endDate);
 
+    @Query("SELECT DISTINCT t FROM CITicket t LEFT JOIN FETCH t.assignments WHERE " +
+           "t.startDate <= :endDate AND t.endDate >= :startDate " +
+           "AND t.status IN ('OPEN', 'IN_PROGRESS')")
+    List<CITicket> findActiveOverlapping(
+            @Param("startDate") LocalDate startDate,
+            @Param("endDate") LocalDate endDate);
+
     @Query("SELECT DISTINCT t FROM CITicket t LEFT JOIN FETCH t.ticketComponents tc LEFT JOIN FETCH tc.component LEFT JOIN FETCH t.assignments a LEFT JOIN FETCH a.teamMember")
     List<CITicket> findAllWithDetails();
 

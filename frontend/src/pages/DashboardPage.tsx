@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Card from '../components/ui/Card';
 import BandwidthBar from '../components/features/BandwidthBar';
+import CapacityReserveBar from '../components/features/CapacityReserveBar';
 import { dashboardApi } from '../api/dashboard';
 import { BandwidthData } from '../types';
 
@@ -42,25 +43,49 @@ export default function DashboardPage() {
 
       {loading ? (
         <div className="text-center py-10 text-gray-500">Loading...</div>
-      ) : data?.data.length === 0 ? (
-        <div className="text-center py-10 text-gray-500">No team members found</div>
+      ) : !data ? (
+        <div className="text-center py-10 text-gray-500">No data available</div>
       ) : (
-        <div className="space-y-4">
-          {data?.data.map((member) => (
-            <Card key={member.teamMember.id}>
-              <div className="flex justify-between items-center mb-3">
-                <div>
-                  <h3 className="font-semibold">{member.teamMember.name}</h3>
-                  <p className="text-sm text-gray-500">{member.teamMember.role}</p>
-                </div>
-                <div className={`text-sm font-semibold ${member.isOverAllocated ? 'text-red-600' : 'text-green-600'}`}>
-                  {member.isOverAllocated ? 'Over-allocated' : `${member.availableBandwidth}% available`}
-                </div>
-              </div>
-              <BandwidthBar data={member} />
-            </Card>
-          ))}
-        </div>
+        <>
+          {data.totals.isOverCommitted && (
+            <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
+              <p className="text-red-700 font-semibold">⚠ Team is over-committed</p>
+              <p className="text-red-600 text-sm mt-1">
+                Total assigned ({data.totals.totalAssigned}%) exceeds the assignable pool ({data.reserve.assignablePool}%).
+                Reduce assignments or lower the capacity reserve.
+              </p>
+            </div>
+          )}
+
+          <Card>
+            <CapacityReserveBar
+              reserve={data.reserve}
+              totals={data.totals}
+              memberCount={data.members.length}
+            />
+          </Card>
+
+          {data.members.length === 0 ? (
+            <div className="text-center py-10 text-gray-500">No team members found</div>
+          ) : (
+            <div className="space-y-4">
+              {data.members.map((member) => (
+                <Card key={member.teamMember.id}>
+                  <div className="flex justify-between items-center mb-3">
+                    <div>
+                      <h3 className="font-semibold">{member.teamMember.name}</h3>
+                      <p className="text-sm text-gray-500">{member.teamMember.role}</p>
+                    </div>
+                    <div className={`text-sm font-semibold ${member.isOverAllocated ? 'text-red-600' : 'text-green-600'}`}>
+                      {member.isOverAllocated ? 'Over-allocated' : `${member.availableBandwidth}% available`}
+                    </div>
+                  </div>
+                  <BandwidthBar data={member} />
+                </Card>
+              ))}
+            </div>
+          )}
+        </>
       )}
     </div>
   );

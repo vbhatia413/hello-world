@@ -10,6 +10,8 @@ import CITicketsPage from './pages/CITicketsPage';
 import CITicketFormPage from './pages/CITicketFormPage';
 import CITicketDetailPage from './pages/CITicketDetailPage';
 import ComponentsPage from './pages/ComponentsPage';
+import CapacitySettingsPage from './pages/CapacitySettingsPage';
+import ScenarioPlannerPage from './pages/ScenarioPlannerPage';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
@@ -25,6 +27,8 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
           <Route path="/ci-tickets/new" element={<CITicketFormPage />} />
           <Route path="/ci-tickets/:id" element={<CITicketDetailPage />} />
           <Route path="/components-manage" element={<ComponentsPage />} />
+          <Route path="/settings/capacity" element={<CapacitySettingsPage />} />
+          <Route path="/scenarios" element={<ScenarioPlannerPage />} />
         </Route>
       </Routes>
     </BrowserRouter>

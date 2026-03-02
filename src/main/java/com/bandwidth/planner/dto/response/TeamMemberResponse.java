@@ -7,7 +7,6 @@ public record TeamMemberResponse(
         String name,
         String role,
         String email,
-        int housekeepingAllocation,
         List<ProficiencyResponse> proficiencies,
         String createdAt,
         String updatedAt

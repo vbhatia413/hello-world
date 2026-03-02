@@ -5,7 +5,6 @@ interface CreateTeamMemberInput {
   name: string;
   role: string;
   email: string;
-  housekeepingAllocation?: number;
   proficiencies?: { componentId: string; level: ProficiencyLevel }[];
 }
 

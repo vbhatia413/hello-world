@@ -23,9 +23,6 @@ public class TeamMember {
     @Column(nullable = false, unique = true)
     private String email;
 
-    @Column(nullable = false)
-    private int housekeepingAllocation = 20;
-
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -61,9 +58,6 @@ public class TeamMember {
 
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
-
-    public int getHousekeepingAllocation() { return housekeepingAllocation; }
-    public void setHousekeepingAllocation(int housekeepingAllocation) { this.housekeepingAllocation = housekeepingAllocation; }
 
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }

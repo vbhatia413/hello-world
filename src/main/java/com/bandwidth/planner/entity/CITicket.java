@@ -1,5 +1,7 @@
 package com.bandwidth.planner.entity;
 
+import com.bandwidth.planner.entity.enums.ComplexityFlag;
+import com.bandwidth.planner.entity.enums.RomSize;
 import com.bandwidth.planner.entity.enums.TicketStatus;
 import jakarta.persistence.*;
 import java.time.Instant;
@@ -31,6 +33,16 @@ public class CITicket {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private TicketStatus status = TicketStatus.OPEN;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 10)
+    private RomSize romSize;
+
+    @ElementCollection(targetClass = ComplexityFlag.class, fetch = FetchType.EAGER)
+    @CollectionTable(name = "ci_ticket_complexity_flag", joinColumns = @JoinColumn(name = "ci_ticket_id"))
+    @Enumerated(EnumType.STRING)
+    @Column(name = "flag", length = 50)
+    private Set<ComplexityFlag> complexityFlags = new HashSet<>();
 
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
@@ -73,6 +85,14 @@ public class CITicket {
 
     public TicketStatus getStatus() { return status; }
     public void setStatus(TicketStatus status) { this.status = status; }
+
+    public RomSize getRomSize() { return romSize; }
+    public void setRomSize(RomSize romSize) { this.romSize = romSize; }
+
+    public Set<ComplexityFlag> getComplexityFlags() { return complexityFlags; }
+    public void setComplexityFlags(Set<ComplexityFlag> complexityFlags) {
+        this.complexityFlags = complexityFlags != null ? new HashSet<>(complexityFlags) : new HashSet<>();
+    }
 
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
