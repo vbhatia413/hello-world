@@ -47,6 +47,7 @@ export default function TeamMembersPage() {
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Name</th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Role</th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Email</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Leadership</th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Proficiencies</th>
                 <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Actions</th>
               </tr>
@@ -57,6 +58,17 @@ export default function TeamMembersPage() {
                   <td className="px-6 py-4 font-medium">{m.name}</td>
                   <td className="px-6 py-4 text-sm text-gray-500">{m.role}</td>
                   <td className="px-6 py-4 text-sm text-gray-500">{m.email}</td>
+                  <td className="px-6 py-4">
+                    <div className="flex gap-1 flex-wrap">
+                      {m.leadershipRoles.length === 0 ? (
+                        <span className="text-xs text-gray-400">—</span>
+                      ) : m.leadershipRoles.map((lr) => (
+                        <span key={lr.id} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-violet-100 text-violet-800 border border-violet-200">
+                          {lr.label} · {lr.capacityPercentage}%
+                        </span>
+                      ))}
+                    </div>
+                  </td>
                   <td className="px-6 py-4">
                     <div className="flex gap-1 flex-wrap">
                       {m.proficiencies.map((p) => (

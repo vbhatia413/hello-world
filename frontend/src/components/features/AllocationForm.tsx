@@ -15,12 +15,16 @@ export default function AllocationForm({ ticket, teamMembers, onCreated }: Props
   const [memberId, setMemberId] = useState('');
   const [allocation, setAllocation] = useState(30);
   const [loading, setLoading] = useState(false);
-  const [remainingPool, setRemainingPool] = useState<number | null>(null);
+  const [remainingPoolPct, setRemainingPoolPct] = useState<number | null>(null);
 
   useEffect(() => {
     dashboardApi.getBandwidth(ticket.startDate, ticket.endDate)
-      .then((data: BandwidthData) => setRemainingPool(data.totals.remainingPool))
-      .catch(() => setRemainingPool(null));
+      .then((data: BandwidthData) => {
+        const { totalTeamCapacity } = data.reserve;
+        const raw = data.totals.remainingPool;
+        setRemainingPoolPct(totalTeamCapacity > 0 ? Math.round((raw / totalTeamCapacity) * 100) : null);
+      })
+      .catch(() => setRemainingPoolPct(null));
   }, [ticket.startDate, ticket.endDate]);
 
   const assignedIds = new Set(ticket.assignments.map((a) => a.teamMember.id));
@@ -28,7 +32,7 @@ export default function AllocationForm({ ticket, teamMembers, onCreated }: Props
 
   const selectedMember = teamMembers.find((m) => m.id === memberId);
   const matchScore = selectedMember ? computeMatchScore(selectedMember, ticket) : 0;
-  const wouldBreachReserve = remainingPool !== null && allocation > remainingPool;
+  const wouldBreachReserve = remainingPoolPct !== null && allocation > remainingPoolPct;
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -59,16 +63,16 @@ export default function AllocationForm({ ticket, teamMembers, onCreated }: Props
     <form onSubmit={handleSubmit} className="space-y-4 p-4 bg-gray-50 rounded-lg">
       <div className="flex items-center justify-between">
         <h3 className="font-medium">Add Assignment</h3>
-        {remainingPool !== null && (
+        {remainingPoolPct !== null && (
           <span className="text-xs text-gray-500">
-            Team remaining pool: <strong>{remainingPool}%</strong>
+            Team remaining pool: <strong>{remainingPoolPct}%</strong>
           </span>
         )}
       </div>
       {wouldBreachReserve && (
         <div className="p-3 bg-red-50 border border-red-200 rounded-md text-sm text-red-700">
-          ⚠ This allocation ({allocation}%) exceeds the team's remaining assignable pool ({remainingPool}%).
-          The reserve would be breached by {allocation - (remainingPool ?? 0)}%.
+          ⚠ This allocation ({allocation}%) exceeds the team's remaining assignable pool ({remainingPoolPct}%).
+          The reserve would be breached by {allocation - (remainingPoolPct ?? 0)}%.
         </div>
       )}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

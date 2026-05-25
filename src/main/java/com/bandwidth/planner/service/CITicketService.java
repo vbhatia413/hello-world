@@ -45,6 +45,7 @@ public class CITicketService {
         CITicket ticket = new CITicket();
         ticket.setTitle(request.title());
         ticket.setDescription(request.description());
+        if (request.categories() != null) ticket.setCategories(new java.util.LinkedHashSet<>(request.categories()));
         ticket.setStartDate(LocalDate.parse(request.startDate()));
         ticket.setEndDate(LocalDate.parse(request.endDate()));
         ticket.setRomSize(request.romSize());
@@ -69,6 +70,7 @@ public class CITicketService {
 
         if (request.title() != null) ticket.setTitle(request.title());
         if (request.description() != null) ticket.setDescription(request.description());
+        if (request.categories() != null) ticket.setCategories(new java.util.LinkedHashSet<>(request.categories()));
         if (request.startDate() != null) ticket.setStartDate(LocalDate.parse(request.startDate()));
         if (request.endDate() != null) ticket.setEndDate(LocalDate.parse(request.endDate()));
         if (request.romSize() != null) ticket.setRomSize(request.romSize());

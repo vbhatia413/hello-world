@@ -20,7 +20,9 @@ public record BandwidthResponse(
             List<TicketAllocation> ticketAllocations,
             int totalAllocated,
             int availableBandwidth,
-            boolean isOverAllocated
+            boolean isOverAllocated,
+            List<LeadershipRoleRef> leadershipRoles,
+            int leadershipCapacity
     ) {}
 
     public record Totals(
@@ -38,6 +40,7 @@ public record BandwidthResponse(
             String endDate
     ) {}
 
-    public record TicketRef(String id, String title) {}
+    public record TicketRef(String id, String title, List<String> categories) {}
     public record DateRange(String startDate, String endDate) {}
+    public record LeadershipRoleRef(String roleType, String label, int capacityPercentage) {}
 }

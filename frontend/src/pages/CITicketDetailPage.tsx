@@ -28,6 +28,8 @@ export default function CITicketDetailPage() {
   const [feasibility, setFeasibility] = useState<FeasibilityResult | null>(null);
   const [loadingFeasibility, setLoadingFeasibility] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [categoryInput, setCategoryInput] = useState('');
+  const [savingCategories, setSavingCategories] = useState(false);
 
   const load = () => {
     if (!id) return;
@@ -48,6 +50,35 @@ export default function CITicketDetailPage() {
       showToast(`Status changed to ${newStatus}`, 'success');
     } catch (err: unknown) {
       showToast(err instanceof Error ? err.message : 'Failed to update status', 'error');
+    }
+  }
+
+  async function handleAddCategory() {
+    if (!id || !ticket) return;
+    const val = categoryInput.trim();
+    if (!val || ticket.categories.includes(val)) { setCategoryInput(''); return; }
+    setSavingCategories(true);
+    try {
+      const updated = await ciTicketApi.update(id, { categories: [...ticket.categories, val] });
+      setTicket(updated);
+      setCategoryInput('');
+    } catch (err: unknown) {
+      showToast(err instanceof Error ? err.message : 'Failed to update categories', 'error');
+    } finally {
+      setSavingCategories(false);
+    }
+  }
+
+  async function handleRemoveCategory(cat: string) {
+    if (!id || !ticket) return;
+    setSavingCategories(true);
+    try {
+      const updated = await ciTicketApi.update(id, { categories: ticket.categories.filter((c) => c !== cat) });
+      setTicket(updated);
+    } catch (err: unknown) {
+      showToast(err instanceof Error ? err.message : 'Failed to update categories', 'error');
+    } finally {
+      setSavingCategories(false);
     }
   }
 
@@ -102,6 +133,36 @@ export default function CITicketDetailPage() {
           <p className="text-sm text-gray-600">{ticket.description}</p>
         </Card>
       )}
+
+      <Card>
+        <h2 className="font-semibold mb-3">Categories</h2>
+        <div className="flex flex-wrap gap-2 mb-3">
+          {ticket.categories.length === 0 && (
+            <span className="text-sm text-gray-400">No categories</span>
+          )}
+          {ticket.categories.map((cat) => (
+            <span key={cat} className="flex items-center gap-1 px-2.5 py-1 bg-blue-50 text-blue-800 border border-blue-200 rounded-full text-sm">
+              {cat}
+              <button
+                onClick={() => handleRemoveCategory(cat)}
+                disabled={savingCategories}
+                className="text-blue-400 hover:text-blue-700 leading-none disabled:opacity-50"
+              >&times;</button>
+            </span>
+          ))}
+        </div>
+        <div className="flex gap-2">
+          <input
+            type="text"
+            value={categoryInput}
+            onChange={(e) => setCategoryInput(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddCategory(); } }}
+            placeholder="Add a category…"
+            className="flex-1 border rounded-md px-3 py-1.5 text-sm"
+          />
+          <Button size="sm" variant="secondary" onClick={handleAddCategory} disabled={savingCategories}>Add</Button>
+        </div>
+      </Card>
 
       {ticket.romSize && (
         <Card>

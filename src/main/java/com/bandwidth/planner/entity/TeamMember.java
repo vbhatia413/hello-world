@@ -32,6 +32,10 @@ public class TeamMember {
     @OneToMany(mappedBy = "teamMember", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Proficiency> proficiencies = new ArrayList<>();
 
+    @OneToMany(mappedBy = "teamMember", cascade = CascadeType.ALL, orphanRemoval = true,
+               fetch = FetchType.EAGER)
+    private List<LeadershipRole> leadershipRoles = new ArrayList<>();
+
     @OneToMany(mappedBy = "teamMember")
     private List<Assignment> assignments = new ArrayList<>();
 
@@ -64,6 +68,9 @@ public class TeamMember {
 
     public List<Proficiency> getProficiencies() { return proficiencies; }
     public void setProficiencies(List<Proficiency> proficiencies) { this.proficiencies = proficiencies; }
+
+    public List<LeadershipRole> getLeadershipRoles() { return leadershipRoles; }
+    public void setLeadershipRoles(List<LeadershipRole> leadershipRoles) { this.leadershipRoles = leadershipRoles; }
 
     public List<Assignment> getAssignments() { return assignments; }
     public void setAssignments(List<Assignment> assignments) { this.assignments = assignments; }

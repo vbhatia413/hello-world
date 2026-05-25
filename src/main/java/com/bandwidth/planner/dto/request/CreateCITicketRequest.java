@@ -13,6 +13,7 @@ import java.util.Set;
 public record CreateCITicketRequest(
         @NotBlank String title,
         String description,
+        List<String> categories,
         @NotBlank String startDate,
         @NotBlank String endDate,
         @NotNull RomSize romSize,

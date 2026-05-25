@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import Card from '../components/ui/Card';
 import BandwidthBar from '../components/features/BandwidthBar';
 import CapacityReserveBar from '../components/features/CapacityReserveBar';
+import CapacityByTicket from '../components/features/CapacityByTicket';
+import CapacityByCategory from '../components/features/CapacityByCategory';
 import { dashboardApi } from '../api/dashboard';
 import { BandwidthData } from '../types';
 
@@ -51,7 +53,7 @@ export default function DashboardPage() {
             <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
               <p className="text-red-700 font-semibold">⚠ Team is over-committed</p>
               <p className="text-red-600 text-sm mt-1">
-                Total assigned ({data.totals.totalAssigned}%) exceeds the assignable pool ({data.reserve.assignablePool}%).
+                Total assigned ({Math.round((data.totals.totalAssigned / data.reserve.totalTeamCapacity) * 100)}%) exceeds the assignable pool ({Math.round((data.reserve.assignablePool / data.reserve.totalTeamCapacity) * 100)}%).
                 Reduce assignments or lower the capacity reserve.
               </p>
             </div>
@@ -64,6 +66,23 @@ export default function DashboardPage() {
               memberCount={data.members.length}
             />
           </Card>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <Card>
+              <h2 className="text-sm font-semibold text-gray-700 mb-4">Capacity by Category</h2>
+              <CapacityByCategory
+                members={data.members}
+                totalTeamCapacity={data.reserve.totalTeamCapacity}
+              />
+            </Card>
+            <Card>
+              <h2 className="text-sm font-semibold text-gray-700 mb-4">Capacity by CI Ticket</h2>
+              <CapacityByTicket
+                members={data.members}
+                totalTeamCapacity={data.reserve.totalTeamCapacity}
+              />
+            </Card>
+          </div>
 
           {data.members.length === 0 ? (
             <div className="text-center py-10 text-gray-500">No team members found</div>

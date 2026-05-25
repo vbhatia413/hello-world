@@ -17,6 +17,8 @@ export default function CITicketFormPage() {
   const [endDate, setEndDate] = useState('');
   const [romSize, setRomSize] = useState<RomSize>('M');
   const [complexityFlags, setComplexityFlags] = useState<ComplexityFlag[]>([]);
+  const [categories, setCategories] = useState<string[]>([]);
+  const [categoryInput, setCategoryInput] = useState('');
   const [selectedComponentIds, setSelectedComponentIds] = useState<string[]>([]);
   const [components, setComponents] = useState<ComponentData[]>([]);
   const [loading, setLoading] = useState(false);
@@ -24,6 +26,16 @@ export default function CITicketFormPage() {
   useEffect(() => {
     componentApi.list().then(setComponents).catch(console.error);
   }, []);
+
+  function addCategory() {
+    const val = categoryInput.trim();
+    if (val && !categories.includes(val)) setCategories((prev) => [...prev, val]);
+    setCategoryInput('');
+  }
+
+  function removeCategory(cat: string) {
+    setCategories((prev) => prev.filter((c) => c !== cat));
+  }
 
   function toggleComponent(id: string) {
     setSelectedComponentIds((prev) =>
@@ -51,6 +63,7 @@ export default function CITicketFormPage() {
       await ciTicketApi.create({
         title,
         description: description || undefined,
+        categories: categories.length > 0 ? categories : undefined,
         startDate,
         endDate,
         romSize,
@@ -128,6 +141,28 @@ export default function CITicketFormPage() {
                   <span>{COMPLEXITY_FLAG_LABELS[flag]}</span>
                 </label>
               ))}
+            </div>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Categories</label>
+            <div className="flex gap-2 mb-2 flex-wrap">
+              {categories.map((cat) => (
+                <span key={cat} className="flex items-center gap-1 px-2.5 py-1 bg-blue-50 text-blue-800 border border-blue-200 rounded-full text-sm">
+                  {cat}
+                  <button type="button" onClick={() => removeCategory(cat)} className="text-blue-400 hover:text-blue-700 leading-none">&times;</button>
+                </span>
+              ))}
+            </div>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={categoryInput}
+                onChange={(e) => setCategoryInput(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addCategory(); } }}
+                placeholder="Type a category and press Enter"
+                className="flex-1 border rounded-md px-3 py-2 text-sm"
+              />
+              <button type="button" onClick={addCategory} className="px-3 py-2 bg-gray-100 border rounded-md text-sm hover:bg-gray-200">Add</button>
             </div>
           </div>
           <div>

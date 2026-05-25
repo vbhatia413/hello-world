@@ -8,5 +8,6 @@ public record UpdateTeamMemberRequest(
         String name,
         String role,
         @Email String email,
-        @Valid List<CreateTeamMemberRequest.ProficiencyEntry> proficiencies
+        @Valid List<CreateTeamMemberRequest.ProficiencyEntry> proficiencies,
+        @Valid List<CreateTeamMemberRequest.LeadershipRoleEntry> leadershipRoles
 ) {}

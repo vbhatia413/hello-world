@@ -7,6 +7,7 @@ public record CITicketResponse(
         String id,
         String title,
         String description,
+        List<String> categories,
         String startDate,
         String endDate,
         String status,

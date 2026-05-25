@@ -4,7 +4,7 @@ import Button from '../components/ui/Button';
 import Card from '../components/ui/Card';
 import { teamMemberApi } from '../api/team-members';
 import { componentApi } from '../api/components';
-import { ComponentData, ProficiencyLevel } from '../types';
+import { ComponentData, ProficiencyLevel, LeadershipRoleType, LEADERSHIP_ROLE_LABELS } from '../types';
 import { showToast } from '../components/ui/Toast';
 
 export default function TeamMemberFormPage() {
@@ -16,6 +16,7 @@ export default function TeamMemberFormPage() {
   const [role, setRole] = useState('');
   const [email, setEmail] = useState('');
   const [proficiencies, setProficiencies] = useState<{ componentId: string; level: ProficiencyLevel }[]>([]);
+  const [leadershipRoles, setLeadershipRoles] = useState<{ roleType: LeadershipRoleType; capacityPercentage: number }[]>([]);
   const [components, setComponents] = useState<ComponentData[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -27,6 +28,7 @@ export default function TeamMemberFormPage() {
         setRole(m.role);
         setEmail(m.email);
         setProficiencies(m.proficiencies.map((p) => ({ componentId: p.component.id, level: p.level })));
+        setLeadershipRoles(m.leadershipRoles.map((lr) => ({ roleType: lr.roleType, capacityPercentage: lr.capacityPercentage })));
       }).catch(console.error);
     }
   }, [id, isEdit]);
@@ -49,11 +51,29 @@ export default function TeamMemberFormPage() {
     setProficiencies(updated);
   }
 
+  const availableLeadershipTypes = (Object.keys(LEADERSHIP_ROLE_LABELS) as LeadershipRoleType[])
+    .filter((t) => !leadershipRoles.some((lr) => lr.roleType === t));
+
+  function addLeadershipRole() {
+    if (availableLeadershipTypes.length === 0) return;
+    setLeadershipRoles([...leadershipRoles, { roleType: availableLeadershipTypes[0], capacityPercentage: 20 }]);
+  }
+
+  function removeLeadershipRole(idx: number) {
+    setLeadershipRoles(leadershipRoles.filter((_, i) => i !== idx));
+  }
+
+  function updateLeadershipRole(idx: number, field: 'roleType' | 'capacityPercentage', value: string | number) {
+    const updated = [...leadershipRoles];
+    updated[idx] = { ...updated[idx], [field]: value };
+    setLeadershipRoles(updated);
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
     try {
-      const data = { name, role, email, proficiencies };
+      const data = { name, role, email, proficiencies, leadershipRoles };
       if (isEdit) {
         await teamMemberApi.update(id, data);
         showToast('Team member updated', 'success');
@@ -120,6 +140,56 @@ export default function TeamMemberFormPage() {
                 </div>
               ))}
             </div>
+          </div>
+
+          <div>
+            <div className="flex justify-between items-center mb-2">
+              <label className="text-sm font-medium text-gray-700">Leadership Roles</label>
+              <Button type="button" variant="secondary" size="sm" onClick={addLeadershipRole}
+                disabled={availableLeadershipTypes.length === 0}>
+                Add Role
+              </Button>
+            </div>
+            {leadershipRoles.length === 0 && (
+              <p className="text-xs text-gray-400 mb-1">No leadership roles assigned</p>
+            )}
+            <div className="space-y-2">
+              {leadershipRoles.map((lr, idx) => (
+                <div key={idx} className="flex gap-2 items-center">
+                  <select
+                    value={lr.roleType}
+                    onChange={(e) => updateLeadershipRole(idx, 'roleType', e.target.value)}
+                    className="flex-1 border rounded-md px-3 py-2 text-sm"
+                  >
+                    {(Object.keys(LEADERSHIP_ROLE_LABELS) as LeadershipRoleType[])
+                      .filter((t) => t === lr.roleType || !leadershipRoles.some((r, i) => i !== idx && r.roleType === t))
+                      .map((t) => (
+                        <option key={t} value={t}>{LEADERSHIP_ROLE_LABELS[t]}</option>
+                      ))}
+                  </select>
+                  <div className="flex items-center gap-1">
+                    <input
+                      type="number"
+                      min={0}
+                      max={100}
+                      value={lr.capacityPercentage}
+                      onChange={(e) => updateLeadershipRole(idx, 'capacityPercentage', Number(e.target.value))}
+                      className="w-20 border rounded-md px-2 py-2 text-sm text-right"
+                    />
+                    <span className="text-sm text-gray-500">%</span>
+                  </div>
+                  <Button type="button" variant="destructive" size="sm" onClick={() => removeLeadershipRole(idx)}>
+                    Remove
+                  </Button>
+                </div>
+              ))}
+            </div>
+            {leadershipRoles.length > 0 && (
+              <p className="text-xs text-gray-400 mt-1">
+                Total leadership overhead: {leadershipRoles.reduce((s, lr) => s + lr.capacityPercentage, 0)}% —
+                effective project capacity: {100 - leadershipRoles.reduce((s, lr) => s + lr.capacityPercentage, 0)}%
+              </p>
+            )}
           </div>
 
           <div className="flex gap-3 pt-4">

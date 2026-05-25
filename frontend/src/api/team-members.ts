@@ -6,6 +6,7 @@ interface CreateTeamMemberInput {
   role: string;
   email: string;
   proficiencies?: { componentId: string; level: ProficiencyLevel }[];
+  leadershipRoles?: { roleType: string; capacityPercentage: number }[];
 }
 
 export const teamMemberApi = {

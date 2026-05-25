@@ -3,8 +3,10 @@ package com.bandwidth.planner.service;
 import com.bandwidth.planner.dto.request.CreateTeamMemberRequest;
 import com.bandwidth.planner.dto.request.UpdateTeamMemberRequest;
 import com.bandwidth.planner.entity.Component;
+import com.bandwidth.planner.entity.LeadershipRole;
 import com.bandwidth.planner.entity.Proficiency;
 import com.bandwidth.planner.entity.TeamMember;
+import com.bandwidth.planner.entity.enums.LeadershipRoleType;
 import com.bandwidth.planner.entity.enums.ProficiencyLevel;
 import com.bandwidth.planner.exception.ConflictException;
 import com.bandwidth.planner.exception.ResourceNotFoundException;
@@ -64,6 +66,16 @@ public class TeamMemberService {
             }
         }
 
+        if (request.leadershipRoles() != null) {
+            for (CreateTeamMemberRequest.LeadershipRoleEntry entry : request.leadershipRoles()) {
+                LeadershipRole lr = new LeadershipRole();
+                lr.setTeamMember(member);
+                lr.setRoleType(LeadershipRoleType.valueOf(entry.roleType()));
+                lr.setCapacityPercentage(entry.capacityPercentage());
+                member.getLeadershipRoles().add(lr);
+            }
+        }
+
         return memberRepo.save(member);
     }
 
@@ -89,6 +101,17 @@ public class TeamMemberService {
                 prof.setComponent(comp);
                 prof.setLevel(ProficiencyLevel.valueOf(entry.level()));
                 member.getProficiencies().add(prof);
+            }
+        }
+
+        if (request.leadershipRoles() != null) {
+            member.getLeadershipRoles().clear();
+            for (CreateTeamMemberRequest.LeadershipRoleEntry entry : request.leadershipRoles()) {
+                LeadershipRole lr = new LeadershipRole();
+                lr.setTeamMember(member);
+                lr.setRoleType(LeadershipRoleType.valueOf(entry.roleType()));
+                lr.setCapacityPercentage(entry.capacityPercentage());
+                member.getLeadershipRoles().add(lr);
             }
         }
 

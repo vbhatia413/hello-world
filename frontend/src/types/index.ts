@@ -53,12 +53,27 @@ export interface ProficiencyData {
   level: ProficiencyLevel;
 }
 
+export type LeadershipRoleType = 'TECHNICAL_LEAD' | 'SCRUM_LEAD';
+
+export const LEADERSHIP_ROLE_LABELS: Record<LeadershipRoleType, string> = {
+  TECHNICAL_LEAD: 'Technical Lead',
+  SCRUM_LEAD: 'Scrum Lead / Master',
+};
+
+export interface LeadershipRoleData {
+  id: string;
+  roleType: LeadershipRoleType;
+  label: string;
+  capacityPercentage: number;
+}
+
 export interface TeamMemberData {
   id: string;
   name: string;
   role: string;
   email: string;
   proficiencies: ProficiencyData[];
+  leadershipRoles: LeadershipRoleData[];
   createdAt: string;
   updatedAt: string;
 }
@@ -67,6 +82,7 @@ export interface CITicketData {
   id: string;
   title: string;
   description: string | null;
+  categories: string[];
   startDate: string;
   endDate: string;
   status: TicketStatus;
@@ -130,7 +146,7 @@ export interface BandwidthData {
 export interface MemberBandwidth {
   teamMember: { id: string; name: string; role: string };
   ticketAllocations: {
-    ciTicket: { id: string; title: string };
+    ciTicket: { id: string; title: string; categories: string[] };
     allocationPercentage: number;
     startDate: string;
     endDate: string;
@@ -138,6 +154,8 @@ export interface MemberBandwidth {
   totalAllocated: number;
   availableBandwidth: number;
   isOverAllocated: boolean;
+  leadershipRoles: { roleType: string; label: string; capacityPercentage: number }[];
+  leadershipCapacity: number;
 }
 
 // --- ROM Projection ---

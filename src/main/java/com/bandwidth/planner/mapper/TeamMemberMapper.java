@@ -3,6 +3,7 @@ package com.bandwidth.planner.mapper;
 import com.bandwidth.planner.dto.response.TeamMemberResponse;
 import com.bandwidth.planner.dto.response.TeamMemberResponse.ComponentRef;
 import com.bandwidth.planner.dto.response.TeamMemberResponse.ProficiencyResponse;
+import com.bandwidth.planner.dto.response.TeamMemberResponse.LeadershipRoleResponse;
 import com.bandwidth.planner.entity.TeamMember;
 
 import java.util.List;
@@ -20,12 +21,22 @@ public final class TeamMemberMapper {
                 ))
                 .toList();
 
+        List<LeadershipRoleResponse> leadershipRoles = member.getLeadershipRoles().stream()
+                .map(lr -> new LeadershipRoleResponse(
+                        lr.getId(),
+                        lr.getRoleType().name(),
+                        lr.getRoleType().getLabel(),
+                        lr.getCapacityPercentage()
+                ))
+                .toList();
+
         return new TeamMemberResponse(
                 member.getId(),
                 member.getName(),
                 member.getRole(),
                 member.getEmail(),
                 proficiencies,
+                leadershipRoles,
                 member.getCreatedAt().toString(),
                 member.getUpdatedAt().toString()
         );

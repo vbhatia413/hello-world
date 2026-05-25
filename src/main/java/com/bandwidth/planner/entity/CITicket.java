@@ -7,6 +7,8 @@ import jakarta.persistence.*;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -23,6 +25,11 @@ public class CITicket {
 
     @Column(length = 2000)
     private String description;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "ci_ticket_category", joinColumns = @JoinColumn(name = "ci_ticket_id"))
+    @Column(name = "category", length = 100)
+    private Set<String> categories = new LinkedHashSet<>();
 
     @Column(nullable = false)
     private LocalDate startDate;
@@ -76,6 +83,11 @@ public class CITicket {
 
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
+
+    public Set<String> getCategories() { return categories; }
+    public void setCategories(Set<String> categories) {
+        this.categories = categories != null ? new LinkedHashSet<>(categories) : new LinkedHashSet<>();
+    }
 
     public LocalDate getStartDate() { return startDate; }
     public void setStartDate(LocalDate startDate) { this.startDate = startDate; }

@@ -38,6 +38,7 @@ public final class CITicketMapper {
                 ticket.getId(),
                 ticket.getTitle(),
                 ticket.getDescription(),
+                new java.util.ArrayList<>(ticket.getCategories()),
                 ticket.getStartDate().toString(),
                 ticket.getEndDate().toString(),
                 ticket.getStatus().name(),

@@ -3,6 +3,7 @@ package com.bandwidth.planner.service;
 import com.bandwidth.planner.dto.response.BandwidthResponse;
 import com.bandwidth.planner.dto.response.BandwidthResponse.*;
 import com.bandwidth.planner.entity.Assignment;
+import com.bandwidth.planner.entity.LeadershipRole;
 import com.bandwidth.planner.entity.TeamMember;
 import com.bandwidth.planner.repository.AssignmentRepository;
 import com.bandwidth.planner.repository.TeamMemberRepository;
@@ -62,7 +63,7 @@ public class BandwidthService {
 
             List<TicketAllocation> ticketAllocations = overlapping.stream()
                     .map(a -> new TicketAllocation(
-                            new TicketRef(a.getCiTicket().getId(), a.getCiTicket().getTitle()),
+                            new TicketRef(a.getCiTicket().getId(), a.getCiTicket().getTitle(), new java.util.ArrayList<>(a.getCiTicket().getCategories())),
                             a.getAllocationPercentage(),
                             a.getCiTicket().getStartDate().toString(),
                             a.getCiTicket().getEndDate().toString()
@@ -72,12 +73,25 @@ public class BandwidthService {
             int memberTicketSum = overlapping.stream().mapToInt(Assignment::getAllocationPercentage).sum();
             totalAssigned += memberTicketSum;
 
+            int leadershipCapacity = member.getLeadershipRoles().stream()
+                    .mapToInt(LeadershipRole::getCapacityPercentage).sum();
+            int effectiveCapacity = 100 - leadershipCapacity;
+
+            List<LeadershipRoleRef> leadershipRoleRefs = member.getLeadershipRoles().stream()
+                    .map(lr -> new LeadershipRoleRef(
+                            lr.getRoleType().name(),
+                            lr.getRoleType().getLabel(),
+                            lr.getCapacityPercentage()))
+                    .toList();
+
             memberData.add(new MemberBandwidth(
                     new MemberRef(member.getId(), member.getName(), member.getRole()),
                     ticketAllocations,
                     memberTicketSum,
-                    100 - memberTicketSum,
-                    memberTicketSum > 100
+                    effectiveCapacity - memberTicketSum,
+                    memberTicketSum > effectiveCapacity,
+                    leadershipRoleRefs,
+                    leadershipCapacity
             ));
         }
 

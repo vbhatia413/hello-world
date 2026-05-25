@@ -8,6 +8,7 @@ public record TeamMemberResponse(
         String role,
         String email,
         List<ProficiencyResponse> proficiencies,
+        List<LeadershipRoleResponse> leadershipRoles,
         String createdAt,
         String updatedAt
 ) {
@@ -18,4 +19,11 @@ public record TeamMemberResponse(
     ) {}
 
     public record ComponentRef(String id, String name) {}
+
+    public record LeadershipRoleResponse(
+            String id,
+            String roleType,
+            String label,
+            int capacityPercentage
+    ) {}
 }
