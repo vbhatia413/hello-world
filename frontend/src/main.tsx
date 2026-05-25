@@ -25,6 +25,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
           <Route path="/team-members/:id" element={<TeamMemberFormPage />} />
           <Route path="/ci-tickets" element={<CITicketsPage />} />
           <Route path="/ci-tickets/new" element={<CITicketFormPage />} />
+          <Route path="/ci-tickets/:id/edit" element={<CITicketFormPage />} />
           <Route path="/ci-tickets/:id" element={<CITicketDetailPage />} />
           <Route path="/components-manage" element={<ComponentsPage />} />
           <Route path="/settings/capacity" element={<CapacitySettingsPage />} />

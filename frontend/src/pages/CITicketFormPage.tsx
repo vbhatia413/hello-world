@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import Button from '../components/ui/Button';
 import Card from '../components/ui/Card';
 import { ciTicketApi } from '../api/ci-tickets';
@@ -10,7 +10,10 @@ import { showToast } from '../components/ui/Toast';
 const COMPLEXITY_FLAGS = Object.keys(COMPLEXITY_FLAG_LABELS) as ComplexityFlag[];
 
 export default function CITicketFormPage() {
+  const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const isEdit = !!id;
+
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [startDate, setStartDate] = useState('');
@@ -25,7 +28,19 @@ export default function CITicketFormPage() {
 
   useEffect(() => {
     componentApi.list().then(setComponents).catch(console.error);
-  }, []);
+    if (isEdit && id) {
+      ciTicketApi.get(id).then((t) => {
+        setTitle(t.title);
+        setDescription(t.description ?? '');
+        setStartDate(t.startDate);
+        setEndDate(t.endDate);
+        setRomSize(t.romSize);
+        setComplexityFlags((t.complexityFlags ?? []) as ComplexityFlag[]);
+        setCategories(t.categories ?? []);
+        setSelectedComponentIds(t.components.map((c) => c.id));
+      }).catch(console.error);
+    }
+  }, [id, isEdit]);
 
   function addCategory() {
     const val = categoryInput.trim();
@@ -37,9 +52,9 @@ export default function CITicketFormPage() {
     setCategories((prev) => prev.filter((c) => c !== cat));
   }
 
-  function toggleComponent(id: string) {
+  function toggleComponent(cid: string) {
     setSelectedComponentIds((prev) =>
-      prev.includes(id) ? prev.filter((c) => c !== id) : [...prev, id]
+      prev.includes(cid) ? prev.filter((c) => c !== cid) : [...prev, cid]
     );
   }
 
@@ -60,20 +75,27 @@ export default function CITicketFormPage() {
     }
     setLoading(true);
     try {
-      await ciTicketApi.create({
+      const data = {
         title,
         description: description || undefined,
-        categories: categories.length > 0 ? categories : undefined,
+        categories: categories.length > 0 ? categories : [],
         startDate,
         endDate,
         romSize,
         complexityFlags: complexityFlags.length > 0 ? complexityFlags : undefined,
         componentIds: selectedComponentIds,
-      });
-      showToast('Ticket created', 'success');
-      navigate('/ci-tickets');
+      };
+      if (isEdit && id) {
+        await ciTicketApi.update(id, data);
+        showToast('Ticket updated', 'success');
+        navigate(`/ci-tickets/${id}`);
+      } else {
+        await ciTicketApi.create(data);
+        showToast('Ticket created', 'success');
+        navigate('/ci-tickets');
+      }
     } catch (err: unknown) {
-      showToast(err instanceof Error ? err.message : 'Failed to create', 'error');
+      showToast(err instanceof Error ? err.message : 'Failed to save', 'error');
     } finally {
       setLoading(false);
     }
@@ -81,7 +103,7 @@ export default function CITicketFormPage() {
 
   return (
     <div className="max-w-2xl mx-auto">
-      <h1 className="text-2xl font-bold mb-6">New CI Ticket</h1>
+      <h1 className="text-2xl font-bold mb-6">{isEdit ? 'Edit CI Ticket' : 'New CI Ticket'}</h1>
       <Card>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
@@ -185,8 +207,12 @@ export default function CITicketFormPage() {
             </div>
           </div>
           <div className="flex gap-3 pt-4">
-            <Button type="submit" disabled={loading}>{loading ? 'Creating...' : 'Create Ticket'}</Button>
-            <Button type="button" variant="secondary" onClick={() => navigate('/ci-tickets')}>Cancel</Button>
+            <Button type="submit" disabled={loading}>
+              {loading ? 'Saving...' : isEdit ? 'Update Ticket' : 'Create Ticket'}
+            </Button>
+            <Button type="button" variant="secondary" onClick={() => navigate(isEdit && id ? `/ci-tickets/${id}` : '/ci-tickets')}>
+              Cancel
+            </Button>
           </div>
         </form>
       </Card>

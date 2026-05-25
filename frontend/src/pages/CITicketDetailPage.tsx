@@ -125,7 +125,10 @@ export default function CITicketDetailPage() {
             <span className="text-sm text-gray-500">{ticket.startDate} - {ticket.endDate}</span>
           </div>
         </div>
-        <Button variant="secondary" onClick={() => navigate('/ci-tickets')}>Back</Button>
+        <div className="flex gap-2">
+          <Button variant="secondary" onClick={() => navigate(`/ci-tickets/${id}/edit`)}>Edit</Button>
+          <Button variant="secondary" onClick={() => navigate('/ci-tickets')}>Back</Button>
+        </div>
       </div>
 
       {ticket.description && (

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Button from '../components/ui/Button';
 import Badge from '../components/ui/Badge';
 import RomSizeBadge from '../components/features/RomSizeBadge';
@@ -15,6 +15,7 @@ const statusVariant: Record<TicketStatus, 'default' | 'secondary' | 'success' | 
 };
 
 export default function CITicketsPage() {
+  const navigate = useNavigate();
   const [tickets, setTickets] = useState<CITicketData[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -81,7 +82,10 @@ export default function CITicketsPage() {
                   </td>
                   <td className="px-6 py-4 text-sm">{t.assignments.length}</td>
                   <td className="px-6 py-4 text-right">
-                    <Button variant="destructive" size="sm" onClick={() => handleDelete(t.id, t.title)}>Delete</Button>
+                    <div className="flex gap-2 justify-end">
+                      <Button variant="secondary" size="sm" onClick={() => navigate(`/ci-tickets/${t.id}/edit`)}>Edit</Button>
+                      <Button variant="destructive" size="sm" onClick={() => handleDelete(t.id, t.title)}>Delete</Button>
+                    </div>
                   </td>
                 </tr>
               ))}

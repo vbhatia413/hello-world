@@ -18,10 +18,11 @@ export default function TeamMemberFormPage() {
   const [proficiencies, setProficiencies] = useState<{ componentId: string; level: ProficiencyLevel }[]>([]);
   const [leadershipRoles, setLeadershipRoles] = useState<{ roleType: LeadershipRoleType; capacityPercentage: number }[]>([]);
   const [components, setComponents] = useState<ComponentData[]>([]);
+  const [loadingComponents, setLoadingComponents] = useState(true);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    componentApi.list().then(setComponents).catch(console.error);
+    componentApi.list().then(setComponents).catch(console.error).finally(() => setLoadingComponents(false));
     if (isEdit) {
       teamMemberApi.get(id).then((m) => {
         setName(m.name);
@@ -115,10 +116,21 @@ export default function TeamMemberFormPage() {
             <div className="flex justify-between items-center mb-2">
               <label className="text-sm font-medium text-gray-700">Proficiencies</label>
               <Button type="button" variant="secondary" size="sm" onClick={addProficiency}
-                disabled={proficiencies.length >= components.length}>
+                disabled={loadingComponents || proficiencies.length >= components.length}>
                 Add Proficiency
               </Button>
             </div>
+            {!loadingComponents && components.length > 0 && proficiencies.length >= components.length && (
+              <p className="text-xs text-amber-600 mb-2">
+                All {components.length} component{components.length !== 1 ? 's' : ''} already assigned.
+                Add more components via the <a href="/components-manage" className="underline">Components</a> page.
+              </p>
+            )}
+            {!loadingComponents && components.length === 0 && (
+              <p className="text-xs text-amber-600 mb-2">
+                No components exist yet. Add components via the <a href="/components-manage" className="underline">Components</a> page first.
+              </p>
+            )}
             <div className="space-y-2">
               {proficiencies.map((p, idx) => (
                 <div key={idx} className="flex gap-2 items-center">
