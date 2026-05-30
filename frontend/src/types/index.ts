@@ -40,6 +40,12 @@ export const VALID_STATUS_TRANSITIONS: Record<TicketStatus, TicketStatus[]> = {
   CANCELLED: [],
 };
 
+export interface TicketCategory {
+  id: string;
+  name: string;
+  description: string | null;
+}
+
 export interface ComponentData {
   id: string;
   name: string;
@@ -82,7 +88,7 @@ export interface CITicketData {
   id: string;
   title: string;
   description: string | null;
-  categories: string[];
+  category: TicketCategory | null;
   startDate: string;
   endDate: string;
   status: TicketStatus;
@@ -93,7 +99,11 @@ export interface CITicketData {
   assignments: {
     id: string;
     teamMember: { id: string; name: string };
+    loeDays: number;
     allocationPercentage: number;
+    startDate: string;
+    endDate: string;
+    category: TicketCategory | null;
   }[];
   createdAt: string;
   updatedAt: string;
@@ -104,7 +114,11 @@ export interface AssignmentResponseData {
     id: string;
     teamMember: { id: string; name: string };
     ciTicket: { id: string; title: string };
+    loeDays: number;
     allocationPercentage: number;
+    startDate: string;
+    endDate: string;
+    category: TicketCategory | null;
     proficiencyMatchScore: number;
     createdAt: string;
   };
@@ -141,15 +155,18 @@ export interface BandwidthData {
     isOverCommitted: boolean;
   };
   dateRange: { startDate: string; endDate: string };
+  dashWindowDays: number;
 }
 
 export interface MemberBandwidth {
   teamMember: { id: string; name: string; role: string };
   ticketAllocations: {
-    ciTicket: { id: string; title: string; categories: string[] };
+    ciTicket: { id: string; title: string };
     allocationPercentage: number;
+    loeDays: number;
     startDate: string;
     endDate: string;
+    categoryName: string | null;
   }[];
   totalAllocated: number;
   availableBandwidth: number;

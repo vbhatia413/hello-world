@@ -79,8 +79,14 @@ export default function BandwidthBar({ data }: { data: MemberBandwidth }) {
       {ticketAllocations.length > 0 && (
         <div className="text-xs text-gray-500 space-y-0.5">
           {ticketAllocations.map((ta) => (
-            <div key={ta.ciTicket.id}>
-              {ta.ciTicket.title}: {ta.allocationPercentage}% ({ta.startDate} to {ta.endDate})
+            <div key={ta.ciTicket.id + ta.categoryName} className="flex items-center gap-1.5">
+              <span>{ta.ciTicket.title}: {ta.loeDays} day{ta.loeDays !== 1 ? 's' : ''}</span>
+              {ta.categoryName && (
+                <span className="inline-block px-1.5 py-0 bg-blue-50 text-blue-600 border border-blue-200 rounded-full text-xs leading-4">
+                  {ta.categoryName}
+                </span>
+              )}
+              <span className="text-gray-400">({ta.startDate} → {ta.endDate})</span>
             </div>
           ))}
         </div>

@@ -53,7 +53,7 @@ export default function DashboardPage() {
             <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
               <p className="text-red-700 font-semibold">⚠ Team is over-committed</p>
               <p className="text-red-600 text-sm mt-1">
-                Total assigned ({Math.round((data.totals.totalAssigned / data.reserve.totalTeamCapacity) * 100)}%) exceeds the assignable pool ({Math.round((data.reserve.assignablePool / data.reserve.totalTeamCapacity) * 100)}%).
+                Total assigned ({data.totals.totalAssigned} days, {Math.round((data.totals.totalAssigned / data.reserve.totalTeamCapacity) * 100)}% of team capacity) exceeds the assignable pool ({data.reserve.assignablePool} days).
                 Reduce assignments or lower the capacity reserve.
               </p>
             </div>
@@ -69,17 +69,25 @@ export default function DashboardPage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <Card>
-              <h2 className="text-sm font-semibold text-gray-700 mb-4">Capacity by Category</h2>
+              <h2 className="text-sm font-semibold text-gray-700 mb-4">
+                Capacity by Category
+                <span className="ml-2 text-xs font-normal text-gray-400">({data.dashWindowDays} working day window)</span>
+              </h2>
               <CapacityByCategory
                 members={data.members}
                 totalTeamCapacity={data.reserve.totalTeamCapacity}
+                dashWindowDays={data.dashWindowDays}
               />
             </Card>
             <Card>
-              <h2 className="text-sm font-semibold text-gray-700 mb-4">Capacity by CI Ticket</h2>
+              <h2 className="text-sm font-semibold text-gray-700 mb-4">
+                Capacity by CI Ticket
+                <span className="ml-2 text-xs font-normal text-gray-400">({data.dashWindowDays} working day window)</span>
+              </h2>
               <CapacityByTicket
                 members={data.members}
                 totalTeamCapacity={data.reserve.totalTeamCapacity}
+                dashWindowDays={data.dashWindowDays}
               />
             </Card>
           </div>
@@ -96,7 +104,9 @@ export default function DashboardPage() {
                       <p className="text-sm text-gray-500">{member.teamMember.role}</p>
                     </div>
                     <div className={`text-sm font-semibold ${member.isOverAllocated ? 'text-red-600' : 'text-green-600'}`}>
-                      {member.isOverAllocated ? 'Over-allocated' : `${member.availableBandwidth}% available`}
+                      {member.isOverAllocated
+                        ? 'Over-allocated'
+                        : `${member.availableBandwidth}% available (${Math.round(member.availableBandwidth * data.dashWindowDays / 100)} days)`}
                     </div>
                   </div>
                   <BandwidthBar data={member} />

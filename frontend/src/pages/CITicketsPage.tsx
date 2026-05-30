@@ -57,6 +57,7 @@ export default function CITicketsPage() {
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ROM</th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date Range</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Category</th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Components</th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Assigned</th>
                 <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Actions</th>
@@ -75,6 +76,15 @@ export default function CITicketsPage() {
                     {t.romSize && <RomSizeBadge size={t.romSize} />}
                   </td>
                   <td className="px-6 py-4 text-sm text-gray-500">{t.startDate} - {t.endDate}</td>
+                  <td className="px-6 py-4 text-sm text-gray-600">
+                    {t.category ? (
+                      <span className="px-2 py-0.5 bg-blue-50 text-blue-700 border border-blue-200 rounded-full text-xs">
+                        {t.category.name}
+                      </span>
+                    ) : (
+                      <span className="text-gray-400">—</span>
+                    )}
+                  </td>
                   <td className="px-6 py-4">
                     <div className="flex gap-1 flex-wrap">
                       {t.components.map((c) => (<Badge key={c.id} variant="muted">{c.name}</Badge>))}

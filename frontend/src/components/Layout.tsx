@@ -8,6 +8,7 @@ const navItems = [
   { path: '/components-manage', label: 'Components' },
   { path: '/settings/capacity', label: 'Capacity Settings' },
   { path: '/scenarios', label: 'Scenario Planner' },
+  { path: '/categories', label: 'Categories' },
 ];
 
 export default function Layout() {

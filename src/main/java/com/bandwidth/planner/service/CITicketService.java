@@ -5,12 +5,14 @@ import com.bandwidth.planner.dto.request.UpdateCITicketRequest;
 import com.bandwidth.planner.entity.CITicket;
 import com.bandwidth.planner.entity.CITicketComponent;
 import com.bandwidth.planner.entity.Component;
+import com.bandwidth.planner.entity.TicketCategory;
 import com.bandwidth.planner.entity.enums.ComplexityFlag;
 import com.bandwidth.planner.entity.enums.TicketStatus;
 import com.bandwidth.planner.exception.InvalidStateTransitionException;
 import com.bandwidth.planner.exception.ResourceNotFoundException;
 import com.bandwidth.planner.repository.CITicketRepository;
 import com.bandwidth.planner.repository.ComponentRepository;
+import com.bandwidth.planner.repository.TicketCategoryRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,10 +26,13 @@ public class CITicketService {
 
     private final CITicketRepository ticketRepo;
     private final ComponentRepository componentRepo;
+    private final TicketCategoryRepository categoryRepo;
 
-    public CITicketService(CITicketRepository ticketRepo, ComponentRepository componentRepo) {
+    public CITicketService(CITicketRepository ticketRepo, ComponentRepository componentRepo,
+                           TicketCategoryRepository categoryRepo) {
         this.ticketRepo = ticketRepo;
         this.componentRepo = componentRepo;
+        this.categoryRepo = categoryRepo;
     }
 
     @Transactional(readOnly = true)
@@ -45,7 +50,7 @@ public class CITicketService {
         CITicket ticket = new CITicket();
         ticket.setTitle(request.title());
         ticket.setDescription(request.description());
-        if (request.categories() != null) ticket.setCategories(new java.util.LinkedHashSet<>(request.categories()));
+        ticket.setCategory(resolveCategory(request.categoryId()));
         ticket.setStartDate(LocalDate.parse(request.startDate()));
         ticket.setEndDate(LocalDate.parse(request.endDate()));
         ticket.setRomSize(request.romSize());
@@ -70,7 +75,7 @@ public class CITicketService {
 
         if (request.title() != null) ticket.setTitle(request.title());
         if (request.description() != null) ticket.setDescription(request.description());
-        if (request.categories() != null) ticket.setCategories(new java.util.LinkedHashSet<>(request.categories()));
+        ticket.setCategory(resolveCategory(request.categoryId()));
         if (request.startDate() != null) ticket.setStartDate(LocalDate.parse(request.startDate()));
         if (request.endDate() != null) ticket.setEndDate(LocalDate.parse(request.endDate()));
         if (request.romSize() != null) ticket.setRomSize(request.romSize());
@@ -114,5 +119,11 @@ public class CITicketService {
     public void delete(String id) {
         CITicket ticket = findById(id);
         ticketRepo.delete(ticket);
+    }
+
+    private TicketCategory resolveCategory(String categoryId) {
+        if (categoryId == null) return null;
+        return categoryRepo.findById(categoryId)
+                .orElseThrow(() -> new ResourceNotFoundException("Category not found: " + categoryId));
     }
 }

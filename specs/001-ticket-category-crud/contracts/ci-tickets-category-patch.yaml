@@ -1,0 +1,80 @@
+openapi: "3.0.3"
+info:
+  title: CI Ticket — Category Field Changes
+  version: "1.0"
+  description: |
+    Documents the changes to the existing CI Ticket API to replace the free-form
+    `categories` string array with a single `categoryId` foreign key reference.
+
+paths:
+  /api/ci-tickets:
+    post:
+      summary: Create CI Ticket (updated request shape)
+      description: |
+        `categories` (List<String>) field is REMOVED.
+        New optional field `categoryId` (String) replaces it.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCITicketRequest_v2"
+
+  /api/ci-tickets/{id}:
+    put:
+      summary: Update CI Ticket (updated request shape)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateCITicketRequest_v2"
+    get:
+      summary: Get CI Ticket (updated response shape)
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CITicketResponse_v2"
+
+components:
+  schemas:
+    CreateCITicketRequest_v2:
+      type: object
+      description: Full create request. Only the category change is shown here.
+      properties:
+        categoryId:
+          type: string
+          nullable: true
+          description: Optional UUID of a TicketCategory. Replaces the old categories string array.
+          example: "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+
+    UpdateCITicketRequest_v2:
+      type: object
+      description: Full update request. Only the category change is shown here.
+      properties:
+        categoryId:
+          type: string
+          nullable: true
+          description: Set to a valid category UUID to assign, or null to clear.
+
+    CITicketResponse_v2:
+      type: object
+      description: Full response. Only the category change is shown here.
+      properties:
+        category:
+          nullable: true
+          description: |
+            Replaces the old `categories` string array.
+            Contains both id and name so the frontend does not need a separate fetch.
+          allOf:
+            - $ref: "#/components/schemas/TicketCategoryRef"
+
+    TicketCategoryRef:
+      type: object
+      properties:
+        id:
+          type: string
+          example: "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        name:
+          type: string
+          example: "Security"

@@ -7,6 +7,7 @@ import com.bandwidth.planner.entity.LeadershipRole;
 import com.bandwidth.planner.entity.TeamMember;
 import com.bandwidth.planner.repository.AssignmentRepository;
 import com.bandwidth.planner.repository.TeamMemberRepository;
+import com.bandwidth.planner.util.WorkingDayUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -50,32 +51,67 @@ public class BandwidthService {
         List<TeamMember> members = memberRepo.findAll();
         int memberCount = members.size();
         int reservePct = capacityReserveService.getReservePercentage();
-        int totalTeamCapacity = memberCount * 100;
+        int dashWindowDays = WorkingDayUtils.countWorkingDays(startDate, endDate);
+
+        // Team-level capacity in working-day units
+        int totalTeamCapacity = memberCount * dashWindowDays;
         int reservePool = totalTeamCapacity * reservePct / 100;
         int assignablePool = totalTeamCapacity - reservePool;
 
         List<MemberBandwidth> memberData = new ArrayList<>();
-        int totalAssigned = 0;
+        int totalAssignedDays = 0;
 
         for (TeamMember member : members) {
             List<Assignment> overlapping = assignmentRepo.findOverlappingActiveAssignments(
                     member.getId(), startDate, endDate);
 
-            List<TicketAllocation> ticketAllocations = overlapping.stream()
-                    .map(a -> new TicketAllocation(
-                            new TicketRef(a.getCiTicket().getId(), a.getCiTicket().getTitle(), new java.util.ArrayList<>(a.getCiTicket().getCategories())),
-                            a.getAllocationPercentage(),
-                            a.getCiTicket().getStartDate().toString(),
-                            a.getCiTicket().getEndDate().toString()
-                    ))
-                    .toList();
+            List<TicketAllocation> ticketAllocations = new ArrayList<>();
+            int memberAllocatedDays = 0;
 
-            int memberTicketSum = overlapping.stream().mapToInt(Assignment::getAllocationPercentage).sum();
-            totalAssigned += memberTicketSum;
+            for (Assignment a : overlapping) {
+                LocalDate effectiveStart = a.getStartDate() != null ? a.getStartDate() : a.getCiTicket().getStartDate();
+                LocalDate effectiveEnd   = a.getEndDate()   != null ? a.getEndDate()   : a.getCiTicket().getEndDate();
+
+                // Clip assignment to the dashboard window
+                LocalDate clippedStart = effectiveStart.isBefore(startDate) ? startDate : effectiveStart;
+                LocalDate clippedEnd   = effectiveEnd.isAfter(endDate)       ? endDate   : effectiveEnd;
+
+                // Proportional share of committed days that falls within the dashboard window
+                int fullSpanDays    = WorkingDayUtils.countWorkingDays(effectiveStart, effectiveEnd);
+                int clippedSpanDays = WorkingDayUtils.countWorkingDays(clippedStart, clippedEnd);
+                int committed = a.getCommittedDays() != null ? a.getCommittedDays() : 0;
+                int loeDays = fullSpanDays > 0
+                        ? (int) Math.round((double) committed * clippedSpanDays / fullSpanDays)
+                        : 0;
+                memberAllocatedDays += loeDays;
+
+                int allocationPct = dashWindowDays > 0
+                        ? (int) Math.round(loeDays * 100.0 / dashWindowDays)
+                        : 0;
+
+                String categoryName = a.getCategory() != null
+                        ? a.getCategory().getName()
+                        : (a.getCiTicket().getCategory() != null ? a.getCiTicket().getCategory().getName() : null);
+
+                ticketAllocations.add(new TicketAllocation(
+                        new TicketRef(a.getCiTicket().getId(), a.getCiTicket().getTitle()),
+                        allocationPct,
+                        loeDays,
+                        clippedStart.toString(),
+                        clippedEnd.toString(),
+                        categoryName
+                ));
+            }
+
+            totalAssignedDays += memberAllocatedDays;
 
             int leadershipCapacity = member.getLeadershipRoles().stream()
                     .mapToInt(LeadershipRole::getCapacityPercentage).sum();
             int effectiveCapacity = 100 - leadershipCapacity;
+
+            int memberAllocatedPct = dashWindowDays > 0
+                    ? (int) Math.round(memberAllocatedDays * 100.0 / dashWindowDays)
+                    : 0;
 
             List<LeadershipRoleRef> leadershipRoleRefs = member.getLeadershipRoles().stream()
                     .map(lr -> new LeadershipRoleRef(
@@ -87,21 +123,23 @@ public class BandwidthService {
             memberData.add(new MemberBandwidth(
                     new MemberRef(member.getId(), member.getName(), member.getRole()),
                     ticketAllocations,
-                    memberTicketSum,
-                    effectiveCapacity - memberTicketSum,
-                    memberTicketSum > effectiveCapacity,
+                    memberAllocatedPct,
+                    effectiveCapacity - memberAllocatedPct,
+                    memberAllocatedDays > (dashWindowDays * (100 - leadershipCapacity) / 100),
                     leadershipRoleRefs,
                     leadershipCapacity
             ));
         }
 
-        int remainingPool = assignablePool - totalAssigned;
+        int remainingPool = assignablePool - totalAssignedDays;
 
         return new BandwidthResponse(
                 new Reserve(reservePct, totalTeamCapacity, reservePool, assignablePool),
                 memberData,
-                new Totals(totalAssigned, remainingPool, totalAssigned > assignablePool),
-                new DateRange(startDate.toString(), endDate.toString())
+                new Totals(totalAssignedDays, remainingPool, totalAssignedDays > assignablePool),
+                new DateRange(startDate.toString(), endDate.toString()),
+                dashWindowDays
         );
     }
+
 }

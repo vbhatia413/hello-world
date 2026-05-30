@@ -4,11 +4,11 @@ import Button from '../components/ui/Button';
 import Badge from '../components/ui/Badge';
 import Card from '../components/ui/Card';
 import AllocationForm from '../components/features/AllocationForm';
+import AssignmentRow from '../components/features/AssignmentRow';
 import RomSizeBadge from '../components/features/RomSizeBadge';
 import FeasibilityResults from '../components/features/FeasibilityResults';
 import { ciTicketApi } from '../api/ci-tickets';
 import { teamMemberApi } from '../api/team-members';
-import { assignmentApi } from '../api/assignments';
 import { feasibilityApi } from '../api/feasibility';
 import { CITicketData, TeamMemberData, FeasibilityResult, TicketStatus, VALID_STATUS_TRANSITIONS, COMPLEXITY_FLAG_LABELS, ComplexityFlag } from '../types';
 import { showToast } from '../components/ui/Toast';
@@ -28,8 +28,6 @@ export default function CITicketDetailPage() {
   const [feasibility, setFeasibility] = useState<FeasibilityResult | null>(null);
   const [loadingFeasibility, setLoadingFeasibility] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [categoryInput, setCategoryInput] = useState('');
-  const [savingCategories, setSavingCategories] = useState(false);
 
   const load = () => {
     if (!id) return;
@@ -53,44 +51,6 @@ export default function CITicketDetailPage() {
     }
   }
 
-  async function handleAddCategory() {
-    if (!id || !ticket) return;
-    const val = categoryInput.trim();
-    if (!val || ticket.categories.includes(val)) { setCategoryInput(''); return; }
-    setSavingCategories(true);
-    try {
-      const updated = await ciTicketApi.update(id, { categories: [...ticket.categories, val] });
-      setTicket(updated);
-      setCategoryInput('');
-    } catch (err: unknown) {
-      showToast(err instanceof Error ? err.message : 'Failed to update categories', 'error');
-    } finally {
-      setSavingCategories(false);
-    }
-  }
-
-  async function handleRemoveCategory(cat: string) {
-    if (!id || !ticket) return;
-    setSavingCategories(true);
-    try {
-      const updated = await ciTicketApi.update(id, { categories: ticket.categories.filter((c) => c !== cat) });
-      setTicket(updated);
-    } catch (err: unknown) {
-      showToast(err instanceof Error ? err.message : 'Failed to update categories', 'error');
-    } finally {
-      setSavingCategories(false);
-    }
-  }
-
-  async function handleDeleteAssignment(assignmentId: string) {
-    try {
-      await assignmentApi.delete(assignmentId);
-      showToast('Assignment removed', 'success');
-      load();
-    } catch (err: unknown) {
-      showToast(err instanceof Error ? err.message : 'Failed to delete', 'error');
-    }
-  }
 
   async function handleAssessFeasibility() {
     if (!ticket) return;
@@ -138,33 +98,14 @@ export default function CITicketDetailPage() {
       )}
 
       <Card>
-        <h2 className="font-semibold mb-3">Categories</h2>
-        <div className="flex flex-wrap gap-2 mb-3">
-          {ticket.categories.length === 0 && (
-            <span className="text-sm text-gray-400">No categories</span>
-          )}
-          {ticket.categories.map((cat) => (
-            <span key={cat} className="flex items-center gap-1 px-2.5 py-1 bg-blue-50 text-blue-800 border border-blue-200 rounded-full text-sm">
-              {cat}
-              <button
-                onClick={() => handleRemoveCategory(cat)}
-                disabled={savingCategories}
-                className="text-blue-400 hover:text-blue-700 leading-none disabled:opacity-50"
-              >&times;</button>
-            </span>
-          ))}
-        </div>
-        <div className="flex gap-2">
-          <input
-            type="text"
-            value={categoryInput}
-            onChange={(e) => setCategoryInput(e.target.value)}
-            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddCategory(); } }}
-            placeholder="Add a category…"
-            className="flex-1 border rounded-md px-3 py-1.5 text-sm"
-          />
-          <Button size="sm" variant="secondary" onClick={handleAddCategory} disabled={savingCategories}>Add</Button>
-        </div>
+        <h2 className="font-semibold mb-2">Category</h2>
+        {ticket.category ? (
+          <span className="inline-block px-2.5 py-1 bg-blue-50 text-blue-800 border border-blue-200 rounded-full text-sm">
+            {ticket.category.name}
+          </span>
+        ) : (
+          <span className="text-sm text-gray-400">No category assigned</span>
+        )}
       </Card>
 
       {ticket.romSize && (
@@ -229,15 +170,16 @@ export default function CITicketDetailPage() {
         {ticket.assignments.length === 0 ? (
           <p className="text-sm text-gray-500">No assignments yet</p>
         ) : (
-          <div className="space-y-2">
+          <div>
             {ticket.assignments.map((a) => (
-              <div key={a.id} className="flex justify-between items-center py-2 border-b last:border-0">
-                <div>
-                  <span className="font-medium">{a.teamMember.name}</span>
-                  <span className="text-sm text-gray-500 ml-2">({a.allocationPercentage}%)</span>
-                </div>
-                <Button variant="destructive" size="sm" onClick={() => handleDeleteAssignment(a.id)}>Remove</Button>
-              </div>
+              <AssignmentRow
+                key={a.id}
+                assignment={a}
+                ticketStartDate={ticket.startDate}
+                ticketEndDate={ticket.endDate}
+                onDeleted={load}
+                onUpdated={load}
+              />
             ))}
           </div>
         )}

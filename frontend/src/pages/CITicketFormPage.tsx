@@ -2,9 +2,13 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import Button from '../components/ui/Button';
 import Card from '../components/ui/Card';
+import AllocationForm from '../components/features/AllocationForm';
+import AssignmentRow from '../components/features/AssignmentRow';
 import { ciTicketApi } from '../api/ci-tickets';
 import { componentApi } from '../api/components';
-import { ComponentData, RomSize, ComplexityFlag, ROM_SIZE_OPTIONS, COMPLEXITY_FLAG_LABELS } from '../types';
+import { teamMemberApi } from '../api/team-members';
+import { ticketCategoryApi } from '../api/ticket-categories';
+import { ComponentData, TicketCategory, RomSize, ComplexityFlag, ROM_SIZE_OPTIONS, COMPLEXITY_FLAG_LABELS, CITicketData, TeamMemberData } from '../types';
 import { showToast } from '../components/ui/Toast';
 
 const COMPLEXITY_FLAGS = Object.keys(COMPLEXITY_FLAG_LABELS) as ComplexityFlag[];
@@ -20,37 +24,36 @@ export default function CITicketFormPage() {
   const [endDate, setEndDate] = useState('');
   const [romSize, setRomSize] = useState<RomSize>('M');
   const [complexityFlags, setComplexityFlags] = useState<ComplexityFlag[]>([]);
-  const [categories, setCategories] = useState<string[]>([]);
-  const [categoryInput, setCategoryInput] = useState('');
+  const [categoryId, setCategoryId] = useState<string>('');
+  const [allCategories, setAllCategories] = useState<TicketCategory[]>([]);
   const [selectedComponentIds, setSelectedComponentIds] = useState<string[]>([]);
   const [components, setComponents] = useState<ComponentData[]>([]);
   const [loading, setLoading] = useState(false);
+  const [ticket, setTicket] = useState<CITicketData | null>(null);
+  const [teamMembers, setTeamMembers] = useState<TeamMemberData[]>([]);
 
-  useEffect(() => {
-    componentApi.list().then(setComponents).catch(console.error);
+  const loadTicket = () => {
     if (isEdit && id) {
       ciTicketApi.get(id).then((t) => {
+        setTicket(t);
         setTitle(t.title);
         setDescription(t.description ?? '');
         setStartDate(t.startDate);
         setEndDate(t.endDate);
         setRomSize(t.romSize);
         setComplexityFlags((t.complexityFlags ?? []) as ComplexityFlag[]);
-        setCategories(t.categories ?? []);
+        setCategoryId(t.category?.id ?? '');
         setSelectedComponentIds(t.components.map((c) => c.id));
       }).catch(console.error);
     }
+  };
+
+  useEffect(() => {
+    componentApi.list().then(setComponents).catch(console.error);
+    ticketCategoryApi.list().then(setAllCategories).catch(console.error);
+    if (isEdit) teamMemberApi.list().then(setTeamMembers).catch(console.error);
+    loadTicket();
   }, [id, isEdit]);
-
-  function addCategory() {
-    const val = categoryInput.trim();
-    if (val && !categories.includes(val)) setCategories((prev) => [...prev, val]);
-    setCategoryInput('');
-  }
-
-  function removeCategory(cat: string) {
-    setCategories((prev) => prev.filter((c) => c !== cat));
-  }
 
   function toggleComponent(cid: string) {
     setSelectedComponentIds((prev) =>
@@ -78,7 +81,7 @@ export default function CITicketFormPage() {
       const data = {
         title,
         description: description || undefined,
-        categories: categories.length > 0 ? categories : [],
+        categoryId: categoryId || null,
         startDate,
         endDate,
         romSize,
@@ -88,7 +91,7 @@ export default function CITicketFormPage() {
       if (isEdit && id) {
         await ciTicketApi.update(id, data);
         showToast('Ticket updated', 'success');
-        navigate(`/ci-tickets/${id}`);
+        loadTicket();
       } else {
         await ciTicketApi.create(data);
         showToast('Ticket created', 'success');
@@ -100,6 +103,8 @@ export default function CITicketFormPage() {
       setLoading(false);
     }
   }
+
+  const canAddAssignments = ticket && (ticket.status === 'OPEN' || ticket.status === 'IN_PROGRESS');
 
   return (
     <div className="max-w-2xl mx-auto">
@@ -166,26 +171,20 @@ export default function CITicketFormPage() {
             </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Categories</label>
-            <div className="flex gap-2 mb-2 flex-wrap">
-              {categories.map((cat) => (
-                <span key={cat} className="flex items-center gap-1 px-2.5 py-1 bg-blue-50 text-blue-800 border border-blue-200 rounded-full text-sm">
-                  {cat}
-                  <button type="button" onClick={() => removeCategory(cat)} className="text-blue-400 hover:text-blue-700 leading-none">&times;</button>
-                </span>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
+            <select
+              value={categoryId}
+              onChange={(e) => setCategoryId(e.target.value)}
+              className="w-full border rounded-md px-3 py-2"
+            >
+              <option value="">— No category —</option>
+              {allCategories.map((c) => (
+                <option key={c.id} value={c.id}>{c.name}</option>
               ))}
-            </div>
-            <div className="flex gap-2">
-              <input
-                type="text"
-                value={categoryInput}
-                onChange={(e) => setCategoryInput(e.target.value)}
-                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addCategory(); } }}
-                placeholder="Type a category and press Enter"
-                className="flex-1 border rounded-md px-3 py-2 text-sm"
-              />
-              <button type="button" onClick={addCategory} className="px-3 py-2 bg-gray-100 border rounded-md text-sm hover:bg-gray-200">Add</button>
-            </div>
+            </select>
+            {allCategories.length === 0 && (
+              <p className="mt-1 text-xs text-gray-400">No categories defined yet. Create one on the Categories page.</p>
+            )}
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Components * (select at least one)</label>
@@ -216,6 +215,34 @@ export default function CITicketFormPage() {
           </div>
         </form>
       </Card>
+
+      {isEdit && ticket && (
+        <Card className="mt-6">
+          <h2 className="font-semibold mb-3">Assignments ({ticket.assignments.length})</h2>
+          {ticket.assignments.length === 0 ? (
+            <p className="text-sm text-gray-500 mb-4">No assignments yet</p>
+          ) : (
+            <div className="mb-4">
+              {ticket.assignments.map((a) => (
+                <AssignmentRow
+                  key={a.id}
+                  assignment={a}
+                  ticketStartDate={ticket.startDate}
+                  ticketEndDate={ticket.endDate}
+                  onDeleted={loadTicket}
+                  onUpdated={loadTicket}
+                />
+              ))}
+            </div>
+          )}
+          {canAddAssignments && (
+            <AllocationForm ticket={ticket} teamMembers={teamMembers} onCreated={loadTicket} />
+          )}
+          {!canAddAssignments && (
+            <p className="text-xs text-gray-400">Assignments can only be added when the ticket is Open or In Progress.</p>
+          )}
+        </Card>
+      )}
     </div>
   );
 }

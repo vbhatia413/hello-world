@@ -10,7 +10,11 @@ public record AssignmentResponse(
             String id,
             MemberRef teamMember,
             TicketRef ciTicket,
+            int loeDays,
             int allocationPercentage,
+            String startDate,
+            String endDate,
+            TicketCategoryResponse category,
             double proficiencyMatchScore,
             String createdAt
     ) {}

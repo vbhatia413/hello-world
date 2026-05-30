@@ -4,7 +4,7 @@ import { CITicketData, TicketStatus, RomSize, ComplexityFlag } from '../types';
 interface CreateCITicketInput {
   title: string;
   description?: string;
-  categories?: string[];
+  categoryId?: string | null;
   startDate: string;
   endDate: string;
   romSize: RomSize;

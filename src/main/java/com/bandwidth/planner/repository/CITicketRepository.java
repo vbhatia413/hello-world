@@ -30,4 +30,6 @@ public interface CITicketRepository extends JpaRepository<CITicket, String> {
 
     @Query("SELECT t FROM CITicket t LEFT JOIN FETCH t.ticketComponents tc LEFT JOIN FETCH tc.component LEFT JOIN FETCH t.assignments a LEFT JOIN FETCH a.teamMember WHERE t.id = :id")
     Optional<CITicket> findByIdWithDetails(@Param("id") String id);
+
+    long countByCategoryId(String categoryId);
 }

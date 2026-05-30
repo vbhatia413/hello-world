@@ -2,11 +2,13 @@ package com.bandwidth.planner.dto.response;
 
 import java.util.List;
 
+
 public record BandwidthResponse(
         Reserve reserve,
         List<MemberBandwidth> members,
         Totals totals,
-        DateRange dateRange
+        DateRange dateRange,
+        int dashWindowDays
 ) {
     public record Reserve(
             int percentage,
@@ -36,11 +38,13 @@ public record BandwidthResponse(
     public record TicketAllocation(
             TicketRef ciTicket,
             int allocationPercentage,
+            int loeDays,
             String startDate,
-            String endDate
+            String endDate,
+            String categoryName
     ) {}
 
-    public record TicketRef(String id, String title, List<String> categories) {}
+    public record TicketRef(String id, String title) {}
     public record DateRange(String startDate, String endDate) {}
     public record LeadershipRoleRef(String roleType, String label, int capacityPercentage) {}
 }

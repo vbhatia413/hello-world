@@ -4,6 +4,7 @@ import com.bandwidth.planner.dto.response.CITicketResponse;
 import com.bandwidth.planner.dto.response.CITicketResponse.AssignmentRef;
 import com.bandwidth.planner.dto.response.CITicketResponse.ComponentRef;
 import com.bandwidth.planner.dto.response.CITicketResponse.MemberRef;
+import com.bandwidth.planner.dto.response.TicketCategoryResponse;
 import com.bandwidth.planner.entity.CITicket;
 
 import java.util.List;
@@ -23,7 +24,11 @@ public final class CITicketMapper {
                 .map(a -> new AssignmentRef(
                         a.getId(),
                         new MemberRef(a.getTeamMember().getId(), a.getTeamMember().getName()),
-                        a.getAllocationPercentage()
+                        a.getCommittedDays() != null ? a.getCommittedDays() : 0,
+                        a.getAllocationPercentage(),
+                        a.getStartDate() != null ? a.getStartDate().toString() : ticket.getStartDate().toString(),
+                        a.getEndDate() != null ? a.getEndDate().toString() : ticket.getEndDate().toString(),
+                        a.getCategory() != null ? TicketCategoryMapper.toResponse(a.getCategory()) : null
                 ))
                 .toList();
 
@@ -34,11 +39,15 @@ public final class CITicketMapper {
         boolean requiresDecomposition = ticket.getRomSize() != null
                 && ticket.getRomSize().isRequiresDecomposition();
 
+        TicketCategoryResponse categoryResponse = ticket.getCategory() != null
+                ? TicketCategoryMapper.toResponse(ticket.getCategory())
+                : null;
+
         return new CITicketResponse(
                 ticket.getId(),
                 ticket.getTitle(),
                 ticket.getDescription(),
-                new java.util.ArrayList<>(ticket.getCategories()),
+                categoryResponse,
                 ticket.getStartDate().toString(),
                 ticket.getEndDate().toString(),
                 ticket.getStatus().name(),

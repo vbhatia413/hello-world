@@ -10,7 +10,7 @@ import java.util.Set;
 public record UpdateCITicketRequest(
         String title,
         String description,
-        List<String> categories,
+        String categoryId,
         String startDate,
         String endDate,
         RomSize romSize,

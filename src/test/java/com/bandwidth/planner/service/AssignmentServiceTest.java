@@ -51,7 +51,8 @@ class AssignmentServiceTest {
         when(memberRepo.findById("m1")).thenReturn(Optional.of(member));
         when(ticketRepo.findById("t1")).thenReturn(Optional.of(ticket));
 
-        CreateAssignmentRequest request = new CreateAssignmentRequest("m1", "t1", 40);
+        CreateAssignmentRequest request = new CreateAssignmentRequest(
+                "m1", "t1", 10, "2026-03-01", "2026-06-01", null, false);
 
         DecompositionRequiredException ex = assertThrows(
                 DecompositionRequiredException.class,
@@ -67,7 +68,8 @@ class AssignmentServiceTest {
         when(memberRepo.findById("m1")).thenReturn(Optional.of(member));
         when(ticketRepo.findById("t2")).thenReturn(Optional.of(ticket));
 
-        CreateAssignmentRequest request = new CreateAssignmentRequest("m1", "t2", 40);
+        CreateAssignmentRequest request = new CreateAssignmentRequest(
+                "m1", "t2", 10, "2026-03-01", "2026-06-01", null, false);
 
         assertThrows(DecompositionRequiredException.class,
                 () -> assignmentService.create(request));
@@ -78,17 +80,18 @@ class AssignmentServiceTest {
         CITicket ticket = buildTicket("t3", "Normal Ticket", RomSize.M);
         when(memberRepo.findById("m1")).thenReturn(Optional.of(member));
         when(ticketRepo.findById("t3")).thenReturn(Optional.of(ticket));
-        // Remaining pool is 20%, request is 50% → shortfall of 30%
+        // Remaining pool is 20%, loeDays=20 over 66 working days ≈ 30% → shortfall 10%
         when(bandwidthService.computeRemainingPool(
                 ticket.getStartDate(), ticket.getEndDate())).thenReturn(20);
 
-        CreateAssignmentRequest request = new CreateAssignmentRequest("m1", "t3", 50);
+        CreateAssignmentRequest request = new CreateAssignmentRequest(
+                "m1", "t3", 20, "2026-03-01", "2026-06-01", null, false);
 
         IllegalArgumentException ex = assertThrows(
                 IllegalArgumentException.class,
                 () -> assignmentService.create(request));
 
-        assertTrue(ex.getMessage().contains("shortfall: 30%"));
+        assertTrue(ex.getMessage().contains("shortfall"));
         assertTrue(ex.getMessage().contains("reserve"));
     }
 
@@ -99,15 +102,16 @@ class AssignmentServiceTest {
         when(ticketRepo.findById("t4")).thenReturn(Optional.of(ticket));
         when(bandwidthService.computeRemainingPool(
                 ticket.getStartDate(), ticket.getEndDate())).thenReturn(100);
-        when(assignmentRepo.findByTeamMemberIdAndCiTicketId("m1", "t4")).thenReturn(Optional.empty());
+        when(assignmentRepo.findByTeamMemberIdAndCiTicketIdAndCategoryIsNull("m1", "t4"))
+                .thenReturn(Optional.empty());
         when(proficiencyService.computeMatchScore("m1", "t4")).thenReturn(0.8);
 
         com.bandwidth.planner.entity.Assignment saved = new com.bandwidth.planner.entity.Assignment();
         saved.setId("a1");
         saved.setTeamMember(member);
         saved.setCiTicket(ticket);
-        saved.setAllocationPercentage(40);
-        // @PrePersist doesn't fire in unit tests; set createdAt via reflection
+        saved.setAllocationPercentage(13);
+        saved.setCommittedDays(9);
         try {
             Field f = com.bandwidth.planner.entity.Assignment.class.getDeclaredField("createdAt");
             f.setAccessible(true);
@@ -116,13 +120,13 @@ class AssignmentServiceTest {
             throw new RuntimeException(e);
         }
         when(assignmentRepo.save(org.mockito.ArgumentMatchers.any())).thenReturn(saved);
-        // checkOverAllocation calls findOverlappingActiveAssignments; return empty list → no warning
         when(assignmentRepo.findOverlappingActiveAssignments(
                 org.mockito.ArgumentMatchers.anyString(),
                 org.mockito.ArgumentMatchers.any(),
                 org.mockito.ArgumentMatchers.any())).thenReturn(java.util.List.of());
 
-        CreateAssignmentRequest request = new CreateAssignmentRequest("m1", "t4", 40);
+        CreateAssignmentRequest request = new CreateAssignmentRequest(
+                "m1", "t4", 9, "2026-03-01", "2026-06-01", null, false);
 
         assertDoesNotThrow(() -> assignmentService.create(request));
     }

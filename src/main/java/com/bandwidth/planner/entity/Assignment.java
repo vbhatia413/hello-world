@@ -2,12 +2,11 @@ package com.bandwidth.planner.entity;
 
 import jakarta.persistence.*;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.UUID;
 
 @Entity
-@Table(name = "assignment", uniqueConstraints = {
-        @UniqueConstraint(columnNames = {"team_member_id", "ci_ticket_id"})
-})
+@Table(name = "assignment")
 public class Assignment {
 
     @Id
@@ -24,6 +23,19 @@ public class Assignment {
 
     @Column(nullable = false)
     private int allocationPercentage;
+
+    @Column
+    private Integer committedDays;
+
+    @ManyToOne(fetch = FetchType.EAGER, optional = true)
+    @JoinColumn(name = "category_id")
+    private TicketCategory category;
+
+    @Column
+    private LocalDate startDate;
+
+    @Column
+    private LocalDate endDate;
 
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
@@ -54,6 +66,18 @@ public class Assignment {
 
     public int getAllocationPercentage() { return allocationPercentage; }
     public void setAllocationPercentage(int allocationPercentage) { this.allocationPercentage = allocationPercentage; }
+
+    public Integer getCommittedDays() { return committedDays; }
+    public void setCommittedDays(Integer committedDays) { this.committedDays = committedDays; }
+
+    public TicketCategory getCategory() { return category; }
+    public void setCategory(TicketCategory category) { this.category = category; }
+
+    public LocalDate getStartDate() { return startDate; }
+    public void setStartDate(LocalDate startDate) { this.startDate = startDate; }
+
+    public LocalDate getEndDate() { return endDate; }
+    public void setEndDate(LocalDate endDate) { this.endDate = endDate; }
 
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }

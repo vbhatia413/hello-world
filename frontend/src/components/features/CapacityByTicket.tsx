@@ -3,6 +3,7 @@ import { MemberBandwidth } from '../../types';
 interface Props {
   members: MemberBandwidth[];
   totalTeamCapacity: number;
+  dashWindowDays: number;
 }
 
 // Distinct colours cycled across tickets
@@ -24,43 +25,44 @@ const COLORS = [
 interface TicketSummary {
   id: string;
   title: string;
-  poolPoints: number;        // sum of allocationPercentage across all members
-  teamCapacityPct: number;   // poolPoints / totalTeamCapacity * 100
-  contributors: { name: string; allocation: number }[];
+  loeDays: number;
+  teamCapacityPct: number;
+  contributors: { name: string; loeDays: number }[];
   color: string;
 }
 
-function buildSummaries(members: MemberBandwidth[], totalTeamCapacity: number): TicketSummary[] {
-  const map = new Map<string, { title: string; poolPoints: number; contributors: { name: string; allocation: number }[] }>();
+function buildSummaries(members: MemberBandwidth[], dashWindowDays: number): TicketSummary[] {
+  const map = new Map<string, { title: string; loeDays: number; contributors: { name: string; loeDays: number }[] }>();
+  const teamTotalDays = members.length * dashWindowDays;
 
   for (const member of members) {
     for (const ta of member.ticketAllocations) {
       const key = ta.ciTicket.id;
       if (!map.has(key)) {
-        map.set(key, { title: ta.ciTicket.title, poolPoints: 0, contributors: [] });
+        map.set(key, { title: ta.ciTicket.title, loeDays: 0, contributors: [] });
       }
       const entry = map.get(key)!;
-      entry.poolPoints += ta.allocationPercentage;
-      entry.contributors.push({ name: member.teamMember.name, allocation: ta.allocationPercentage });
+      entry.loeDays += ta.loeDays;
+      entry.contributors.push({ name: member.teamMember.name, loeDays: ta.loeDays });
     }
   }
 
   const summaries: TicketSummary[] = Array.from(map.entries()).map(([id, entry], i) => ({
     id,
     title: entry.title,
-    poolPoints: entry.poolPoints,
-    teamCapacityPct: totalTeamCapacity > 0
-      ? Math.round((entry.poolPoints / totalTeamCapacity) * 100)
+    loeDays: entry.loeDays,
+    teamCapacityPct: teamTotalDays > 0
+      ? Math.round((entry.loeDays / teamTotalDays) * 100)
       : 0,
-    contributors: entry.contributors.sort((a, b) => b.allocation - a.allocation),
+    contributors: entry.contributors.sort((a, b) => b.loeDays - a.loeDays),
     color: COLORS[i % COLORS.length],
   }));
 
-  return summaries.sort((a, b) => b.poolPoints - a.poolPoints);
+  return summaries.sort((a, b) => b.loeDays - a.loeDays);
 }
 
-export default function CapacityByTicket({ members, totalTeamCapacity }: Props) {
-  const tickets = buildSummaries(members, totalTeamCapacity);
+export default function CapacityByTicket({ members, dashWindowDays }: Props) {
+  const tickets = buildSummaries(members, dashWindowDays);
 
   if (tickets.length === 0) {
     return <p className="text-sm text-gray-500">No active assignments in this date range.</p>;
@@ -74,7 +76,7 @@ export default function CapacityByTicket({ members, totalTeamCapacity }: Props) 
       {/* Stacked bar — each segment = one ticket's share of total team capacity */}
       <div>
         <p className="text-xs text-gray-500 mb-1">
-          {totalAssignedPct}% of team capacity committed across {tickets.length} CI ticket{tickets.length !== 1 ? 's' : ''}
+          {totalAssignedPct}% of team capacity ({tickets.reduce((s, t) => s + t.loeDays, 0)} days) committed across {tickets.length} CI ticket{tickets.length !== 1 ? 's' : ''}
         </p>
         <div className="flex h-7 rounded-lg overflow-hidden bg-gray-100 border border-gray-200">
           {tickets.map((t) => (
@@ -113,7 +115,7 @@ export default function CapacityByTicket({ members, totalTeamCapacity }: Props) 
                 </span>
               </div>
               <span className="text-gray-700 font-semibold ml-4 flex-shrink-0">
-                {t.teamCapacityPct}%
+                {t.loeDays}d · {t.teamCapacityPct}%
               </span>
             </div>
 
@@ -133,7 +135,7 @@ export default function CapacityByTicket({ members, totalTeamCapacity }: Props) 
                   className="inline-flex items-center text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600"
                 >
                   {c.name}
-                  <span className="ml-1 font-medium text-gray-800">{c.allocation}%</span>
+                  <span className="ml-1 font-medium text-gray-800">{c.loeDays}d</span>
                 </span>
               ))}
             </div>

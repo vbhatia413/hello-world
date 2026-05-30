@@ -3,6 +3,7 @@ import { MemberBandwidth } from '../../types';
 interface Props {
   members: MemberBandwidth[];
   totalTeamCapacity: number;
+  dashWindowDays: number;
 }
 
 const COLORS = [
@@ -20,48 +21,41 @@ const COLORS = [
 
 interface CategorySummary {
   category: string;
-  poolPoints: number;
+  loeDays: number;
   teamCapacityPct: number;
   ticketCount: number;
   color: string;
 }
 
-/**
- * Each assignment's allocationPercentage is split evenly across all of its
- * ticket's categories, so the total across all categories equals the total
- * assigned pool and the stacked bar adds up to 100%.
- */
-function buildSummaries(members: MemberBandwidth[], totalTeamCapacity: number): CategorySummary[] {
-  const map = new Map<string, { poolPoints: number; ticketIds: Set<string> }>();
+function buildSummaries(members: MemberBandwidth[], dashWindowDays: number): CategorySummary[] {
+  const map = new Map<string, { loeDays: number; ticketIds: Set<string> }>();
+  const teamTotalDays = members.length * dashWindowDays;
 
   for (const member of members) {
     for (const ta of member.ticketAllocations) {
-      const cats = ta.ciTicket.categories?.length ? ta.ciTicket.categories : ['Uncategorized'];
-      const share = ta.allocationPercentage / cats.length;
-      for (const cat of cats) {
-        if (!map.has(cat)) map.set(cat, { poolPoints: 0, ticketIds: new Set() });
-        const entry = map.get(cat)!;
-        entry.poolPoints += share;
-        entry.ticketIds.add(ta.ciTicket.id);
-      }
+      const cat = ta.categoryName ?? 'Uncategorized';
+      if (!map.has(cat)) map.set(cat, { loeDays: 0, ticketIds: new Set() });
+      const entry = map.get(cat)!;
+      entry.loeDays += ta.loeDays;
+      entry.ticketIds.add(ta.ciTicket.id);
     }
   }
 
   return Array.from(map.entries())
-    .map(([category, { poolPoints, ticketIds }], i) => ({
+    .map(([category, { loeDays, ticketIds }], i) => ({
       category,
-      poolPoints,
-      teamCapacityPct: totalTeamCapacity > 0
-        ? Math.round((poolPoints / totalTeamCapacity) * 100)
+      loeDays,
+      teamCapacityPct: teamTotalDays > 0
+        ? Math.round((loeDays / teamTotalDays) * 100)
         : 0,
       ticketCount: ticketIds.size,
       color: COLORS[i % COLORS.length],
     }))
-    .sort((a, b) => b.poolPoints - a.poolPoints);
+    .sort((a, b) => b.loeDays - a.loeDays);
 }
 
-export default function CapacityByCategory({ members, totalTeamCapacity }: Props) {
-  const categories = buildSummaries(members, totalTeamCapacity);
+export default function CapacityByCategory({ members, dashWindowDays }: Props) {
+  const categories = buildSummaries(members, dashWindowDays);
 
   if (categories.length === 0) {
     return <p className="text-sm text-gray-500">No active assignments in this date range.</p>;
@@ -75,7 +69,7 @@ export default function CapacityByCategory({ members, totalTeamCapacity }: Props
       {/* Stacked bar */}
       <div>
         <p className="text-xs text-gray-500 mb-1">
-          {totalAssignedPct}% of team capacity across {categories.length} categor{categories.length !== 1 ? 'ies' : 'y'}
+          {totalAssignedPct}% of team capacity ({categories.reduce((s, c) => s + c.loeDays, 0)} days) across {categories.length} categor{categories.length !== 1 ? 'ies' : 'y'}
         </p>
         <div className="flex h-7 rounded-lg overflow-hidden bg-gray-100 border border-gray-200">
           {categories.map((c) => (
@@ -108,7 +102,7 @@ export default function CapacityByCategory({ members, totalTeamCapacity }: Props
                 <span className="font-medium text-gray-800">{c.category}</span>
                 <span className="text-xs text-gray-400">({c.ticketCount} CI{c.ticketCount !== 1 ? 's' : ''})</span>
               </div>
-              <span className="font-semibold text-gray-700">{c.teamCapacityPct}%</span>
+              <span className="font-semibold text-gray-700">{c.loeDays}d · {c.teamCapacityPct}%</span>
             </div>
             <div className="h-3 rounded-full bg-gray-100 overflow-hidden">
               <div
