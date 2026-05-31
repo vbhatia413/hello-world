@@ -1,0 +1,184 @@
+openapi: "3.0.3"
+info:
+  title: Ticket Category API
+  version: "1.0"
+  description: CRUD endpoints for managing CI Ticket Categories
+
+paths:
+  /api/ticket-categories:
+    get:
+      summary: List all categories
+      operationId: listTicketCategories
+      responses:
+        "200":
+          description: Array of all categories sorted by name
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TicketCategoryResponse"
+
+    post:
+      summary: Create a new category
+      operationId: createTicketCategory
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTicketCategoryRequest"
+      responses:
+        "201":
+          description: Category created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TicketCategoryResponse"
+        "400":
+          description: Validation error (name blank or too long)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Category name already exists
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/ticket-categories/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+        description: Category UUID
+
+    get:
+      summary: Get a single category by ID
+      operationId: getTicketCategory
+      responses:
+        "200":
+          description: Category found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TicketCategoryResponse"
+        "404":
+          description: Category not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    put:
+      summary: Update an existing category
+      operationId: updateTicketCategory
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTicketCategoryRequest"
+      responses:
+        "200":
+          description: Category updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TicketCategoryResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Category not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Name conflicts with existing category
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    delete:
+      summary: Delete a category
+      operationId: deleteTicketCategory
+      responses:
+        "204":
+          description: Deleted successfully
+        "404":
+          description: Category not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Category is in use by one or more CI Tickets
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+components:
+  schemas:
+    TicketCategoryResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Stable UUID, never changes
+          example: "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        name:
+          type: string
+          example: "Security"
+        description:
+          type: string
+          nullable: true
+          example: "Tickets related to security vulnerabilities and compliance"
+
+    CreateTicketCategoryRequest:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          maxLength: 100
+          example: "Security"
+        description:
+          type: string
+          maxLength: 500
+          nullable: true
+          example: "Tickets related to security vulnerabilities and compliance"
+
+    UpdateTicketCategoryRequest:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          maxLength: 100
+          example: "Security & Compliance"
+        description:
+          type: string
+          maxLength: 500
+          nullable: true
+
+    ErrorResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
